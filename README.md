@@ -284,14 +284,3 @@ Status
 🔜 GitHub Actions auto-build on push
 
 🔜 HudOS Linux distro (fork of Bazzite with HUD as the shell)
-
-text
-
-4. Scroll down → click **Commit changes**
-
----
-
-**Reply with:**
-1. Did the paste + commit succeed?
-2. On GitHub → scroll down — does the **"How to open it on your phone — step by step"** section show with all 8 steps?
-3. Does the **firewall fix** table show at the bottom?
