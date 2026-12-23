@@ -1,0 +1,457 @@
+﻿<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Control</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  background:radial-gradient(circle at 15% 10%,#182838 0%,#0a0e14 55%,#05070b 100%);
+  color:#e6f1ff;padding:16px}
+.card{width:100%;max-width:430px;margin:0 auto 16px;
+  background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.14);border-radius:30px;padding:22px 20px;
+  backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);
+  box-shadow:0 24px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
+.title{display:flex;align-items:center;gap:10px;font-size:1rem;letter-spacing:.22em;
+  text-transform:uppercase;color:#8fd0ff;margin:0 0 16px 4px;font-weight:600}
+.title a{color:#7b8ea3;text-decoration:none;margin-left:auto;font-size:1.4rem;line-height:1}
+.tabs{display:flex;gap:6px;margin:0 0 16px 0}
+.tab-btn{flex:1;padding:10px 4px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+  color:#9db4c8;border-radius:12px;font-weight:700;font-size:.8rem;cursor:pointer;letter-spacing:.05em}
+.tab-btn.active{background:rgba(57,217,138,.2);color:#39d98a;border-color:#39d98a}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.section{font-size:.75rem;color:#7b8ea3;letter-spacing:.18em;text-transform:uppercase;
+  font-weight:700;margin:18px 6px 8px}
+.tweak{display:flex;align-items:center;gap:10px;padding:13px 16px;margin:7px 0;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:18px}
+.tweak .info{flex:1;min-width:0}
+.tweak .t{font-size:.92rem;font-weight:600;color:#e6f1ff}
+.tweak .d{font-size:.74rem;color:#7b8ea3;margin-top:3px;line-height:1.3}
+.tweak input:disabled + .slider{opacity:.5;cursor:wait}
+.switch{position:relative;display:inline-block;width:48px;height:26px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#333;border-radius:26px;transition:.3s}
+.slider:before{position:absolute;content:"";height:20px;width:20px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+input:checked + .slider{background:#39d98a}
+input:checked + .slider:before{transform:translateX(22px)}
+.pin-btn{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);
+  color:#7b8ea3;padding:7px 10px;border-radius:10px;font-size:.7rem;font-weight:700;cursor:pointer;
+  flex-shrink:0;letter-spacing:.05em}
+.pin-btn.on{background:rgba(57,217,138,.2);border-color:#39d98a;color:#39d98a}
+.pin-btn:active{background:rgba(255,255,255,.15)}
+.btn{background:rgba(57,217,138,.2);border:1px solid rgba(57,217,138,.4);
+  color:#39d98a;padding:9px 16px;border-radius:12px;font-weight:700;cursor:pointer;font-size:.88rem}
+.btn:active{background:rgba(57,217,138,.4)}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn-wide{width:100%;padding:12px;margin:6px 0;font-size:.95rem}
+.btn-danger{background:rgba(255,92,92,.15);border-color:rgba(255,92,92,.4);color:#ff5b5b}
+.btn-info{background:rgba(143,208,255,.12);border-color:rgba(143,208,255,.3);color:#8fd0ff}
+.btn-warn{background:rgba(240,194,59,.15);border-color:rgba(240,194,59,.4);color:#f0c23b}
+.btn-boost{background:linear-gradient(135deg,rgba(57,217,138,.35),rgba(57,217,138,.15));
+  border:2px solid #39d98a;color:#39d98a;font-size:1rem;padding:14px;
+  letter-spacing:.05em;text-transform:uppercase;font-weight:800}
+.gamemode-card{background:linear-gradient(135deg,rgba(57,217,138,.15),rgba(57,217,138,.02));
+  border:1px solid rgba(57,217,138,.35);border-radius:20px;padding:18px;margin:8px 0;text-align:center}
+.gamemode-card h3{margin:0 0 8px;color:#39d98a;font-size:1.1rem;letter-spacing:.15em}
+.gamemode-card p{margin:0 0 12px;font-size:.82rem;color:#9db4c8;line-height:1.5}
+.boost-status{font-size:1.6rem;font-weight:800;color:#7b8ea3;
+  letter-spacing:.15em;margin:0 0 14px;text-align:center;
+  font-variant-numeric:tabular-nums;transition:all .3s}
+.boost-status.on{color:#39d98a;text-shadow:0 0 20px rgba(57,217,138,.6)}
+.gamemode-buttons{display:flex;gap:8px}
+.gamemode-buttons .btn{flex:1;padding:12px}
+.power-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.power-grid .btn{padding:14px 8px;font-size:.9rem}
+.loading{text-align:center;padding:30px;color:#7b8ea3;font-size:.9rem}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  padding:12px 22px;background:#1e2a38;border:1px solid #39d98a;border-radius:14px;
+  color:#39d98a;font-size:.9rem;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10;max-width:80%}
+.toast.show{opacity:1}
+.toast.err{border-color:#ff5b5b;color:#ff5b5b}
+.auto-row{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;
+  margin:8px 0;background:rgba(143,208,255,.08);border:1px solid rgba(143,208,255,.2);border-radius:20px}
+.auto-row .t{font-size:.92rem;font-weight:600}
+.auto-row .d{font-size:.74rem;color:#7b8ea3;margin-top:3px}
+.unknown-dot{width:8px;height:8px;border-radius:50%;background:#555;display:inline-block;margin-left:6px;vertical-align:middle}
+.proc-row{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:6px 0;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:14px;font-size:.85rem}
+.proc-row .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.proc-row .stats{color:#7b8ea3;font-size:.75rem;min-width:80px;text-align:right}
+.info-row{padding:10px 14px;margin:6px 0;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.07);border-radius:14px;font-size:.85rem;
+  display:flex;justify-content:space-between;gap:10px}
+.info-row .k{color:#9db4c8}
+.info-row .v{color:#e6f1ff;font-weight:600;text-align:right;word-break:break-all;font-size:.8rem}
+.pin-note{font-size:.7rem;color:#7b8ea3;margin:10px 6px 0;line-height:1.4}
+</style></head><body>
+<div class="card">
+  <div class="title"><span>Control</span><a href="/">&times;</a></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="boost" onclick="switchTab('boost')">Boost</button>
+    <button class="tab-btn" data-tab="tweaks" onclick="switchTab('tweaks')">Tweaks</button>
+    <button class="tab-btn" data-tab="scripts" onclick="switchTab('scripts')">Scripts</button>
+    <button class="tab-btn" data-tab="system" onclick="switchTab('system')">System</button>
+  </div>
+
+  <div class="tab-content active" data-tab="boost">
+    <div class="gamemode-card">
+      <h3>BOOST MODE</h3>
+      <div class="boost-status" id="boostStatus">OFF</div>
+      <p>Applies performance tweaks + High Performance power plan + pins them across reboots. Stays ON until you turn it off.</p>
+      <div class="gamemode-buttons">
+        <button class="btn btn-boost" onclick="boostOn(this)">Enable Boost</button>
+        <button class="btn btn-danger" onclick="boostOff(this)">Disable Boost</button>
+      </div>
+    </div>
+    <div class="auto-row">
+      <div style="flex:1;min-width:0">
+        <div class="t">Auto Restore Point</div>
+        <div class="d">Create restore point before any change</div>
+      </div>
+      <label class="switch"><input type="checkbox" id="autoRestore" onchange="setAutoRestore(this.checked)"><span class="slider"></span></label>
+    </div>
+  </div>
+
+  <div class="tab-content" data-tab="tweaks">
+    <div id="list"><div class="loading">Loading...</div></div>
+    <div class="pin-note">Tap <b>PIN</b> to keep a tweak applied across reboots.</div>
+    <button class="btn btn-info btn-wide" onclick="manualRefresh()">Refresh States</button>
+    <button class="btn btn-danger btn-wide" onclick="revertAll()">Revert All Tweaks</button>
+  </div>
+
+  <div class="tab-content" data-tab="scripts">
+    <div id="scripts"><div class="loading">Loading...</div></div>
+  </div>
+
+  <div class="tab-content" data-tab="system">
+    <div class="section">Power</div>
+    <div class="power-grid">
+      <button class="btn btn-danger" onclick="power('shutdown')">Shutdown</button>
+      <button class="btn btn-warn" onclick="power('restart')">Restart</button>
+      <button class="btn btn-info" onclick="power('sleep')">Sleep</button>
+      <button class="btn" onclick="power('lock')">Lock</button>
+    </div>
+    <button class="btn btn-danger btn-wide" id="cancelPower" style="display:none" onclick="powerCancel()">CANCEL pending action</button>
+
+    <div class="section">Processes</div>
+    <button class="btn btn-info btn-wide" onclick="loadProcesses(this)">Load Top Processes</button>
+    <div id="processes"></div>
+
+    <div class="section">Disk</div>
+    <button class="btn btn-info btn-wide" onclick="loadDisks(this)">Load Disk Info</button>
+    <div id="disks"></div>
+
+    <div class="section">Network</div>
+    <button class="btn btn-info btn-wide" onclick="loadNetwork(this)">Load Network Info</button>
+    <div id="network"></div>
+
+    <div class="section">Startup Apps</div>
+    <button class="btn btn-info btn-wide" onclick="loadStartup(this)">Load Startup Items</button>
+    <div id="startup"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+var $ = function(id){ return document.getElementById(id); };
+var TOKEN = localStorage.getItem('hud_token');
+if(!TOKEN){ TOKEN = prompt('Enter API token:'); if(TOKEN) localStorage.setItem('hud_token', TOKEN); }
+
+function esc(s){
+  if(s === null || s === undefined) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                  .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function toast(m, ok){
+  if(ok === undefined) ok = true;
+  var t = $('toast');
+  t.textContent = m;
+  t.classList.toggle('err', !ok);
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2500);
+}
+function switchTab(n){
+  var btns = document.querySelectorAll('.tab-btn');
+  var tabs = document.querySelectorAll('.tab-content');
+  var i;
+  for(i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].dataset.tab === n);
+  for(i = 0; i < tabs.length; i++) tabs[i].classList.toggle('active', tabs[i].dataset.tab === n);
+}
+
+/* ---------- Config (auto restore) ---------- */
+function loadConfig(){
+  fetch('/api/config').then(function(r){ return r.json(); }).then(function(d){
+    $('autoRestore').checked = !!d.auto_restore;
+  }).catch(function(){});
+}
+function setAutoRestore(on){
+  fetch('/api/config/auto_restore', {
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-Token':TOKEN},
+    body: JSON.stringify({on: on})
+  }).then(function(r){ return r.json(); }).then(function(d){
+    toast(d.ok ? (on ? 'Auto restore ON' : 'Auto restore OFF') : (d.error || 'Failed'), d.ok);
+  }).catch(function(){ toast('Error', false); });
+}
+
+/* ---------- Boost ---------- */
+function loadBoost(){
+  fetch('/api/boost').then(function(r){ return r.json(); }).then(function(d){
+    var el = $('boostStatus');
+    el.textContent = d.on ? 'ON' : 'OFF';
+    el.className = d.on ? 'boost-status on' : 'boost-status';
+  }).catch(function(){});
+}
+function boostOn(btn){
+  if(!confirm('Enable BOOST MODE? Applies tweaks + power plan + pins them across reboots.')) return;
+  btn.disabled = true; var orig = btn.textContent; btn.textContent = '...';
+  fetch('/api/boost/on', {method:'POST',headers:{'X-Token':TOKEN}})
+    .then(function(r){ return r.json(); }).then(function(d){
+      if(d.ok){
+        toast('Boost ON' + (d.restore ? ' - restore pt' : ''), true);
+        loadBoost();
+        setTimeout(function(){ clearTimeout(tweakPoll); loadTweaks(); }, 1500);
+      } else toast('Failed', false);
+    }).catch(function(){ toast('Error', false); })
+    .then(function(){ btn.disabled = false; btn.textContent = orig; });
+}
+function boostOff(btn){
+  if(!confirm('Disable BOOST MODE? Reverts all boost tweaks.')) return;
+  btn.disabled = true; var orig = btn.textContent; btn.textContent = '...';
+  fetch('/api/boost/off', {method:'POST',headers:{'X-Token':TOKEN}})
+    .then(function(r){ return r.json(); }).then(function(d){
+      toast(d.ok ? 'Boost OFF' : 'Failed', d.ok);
+      if(d.ok){
+        loadBoost();
+        setTimeout(function(){ clearTimeout(tweakPoll); loadTweaks(); }, 1500);
+      }
+    }).catch(function(){ toast('Error', false); })
+    .then(function(){ btn.disabled = false; btn.textContent = orig; });
+}
+
+/* ---------- Tweaks ---------- */
+var tweakPoll = null;
+function loadTweaks(){
+  fetch('/api/tweaks').then(function(r){ return r.json(); }).then(function(tweaks){
+    var list = $('list');
+    if(list.querySelector('.loading')) list.innerHTML = '';
+    var allKnown = true;
+    for(var key in tweaks){
+      if(!tweaks.hasOwnProperty(key)) continue;
+      var tw = tweaks[key];
+      var div = list.querySelector('[data-key="' + key + '"]');
+      if(!div){
+        div = document.createElement('div');
+        div.className = 'tweak';
+        div.dataset.key = key;
+        div.innerHTML = '<div class="info"><div class="t">' + esc(tw.title) +
+          (tw.known ? '' : ' <span class="unknown-dot"></span>') +
+          '</div><div class="d">' + esc(tw.desc) +
+          '</div></div><button class="pin-btn">PIN</button>' +
+          '<label class="switch"><input type="checkbox" data-key="' + esc(key) + '"><span class="slider"></span></label>';
+        list.appendChild(div);
+        (function(k, rowDiv){
+          var cb = rowDiv.querySelector('input[type=checkbox]');
+          cb.addEventListener('change', function(){ toggleTweak(cb, k, cb.checked); });
+          var pin = rowDiv.querySelector('.pin-btn');
+          pin.addEventListener('click', function(){ toggleSticky(k, pin); });
+        })(key, div);
+      } else if(tw.known){
+        var dot = div.querySelector('.unknown-dot');
+        if(dot) dot.parentNode.removeChild(dot);
+      }
+      var cb = div.querySelector('input[type=checkbox]');
+      if(!cb.disabled) cb.checked = !!tw.applied;
+      if(!tw.known) allKnown = false;
+      var pin = div.querySelector('.pin-btn');
+      if(tw.sticky) pin.classList.add('on'); else pin.classList.remove('on');
+    }
+    if(!allKnown){
+      clearTimeout(tweakPoll);
+      tweakPoll = setTimeout(loadTweaks, 3000);
+    }
+  }).catch(function(){
+    clearTimeout(tweakPoll);
+    tweakPoll = setTimeout(loadTweaks, 5000);
+  });
+}
+function toggleSticky(key, pin){
+  var on = !pin.classList.contains('on');
+  pin.disabled = true;
+  fetch('/api/tweaks/' + encodeURIComponent(key) + '/sticky', {
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-Token':TOKEN},
+    body: JSON.stringify({on: on})
+  }).then(function(r){ return r.json(); }).then(function(d){
+    if(d.ok){ pin.classList.toggle('on', on); toast(on ? 'Pinned to logon' : 'Unpinned', true); }
+    else toast(d.error || 'Failed', false);
+  }).catch(function(){ toast('Error', false); })
+  .then(function(){ pin.disabled = false; });
+}
+function toggleTweak(cb, key, on){
+  cb.disabled = true;
+  fetch('/api/tweaks/' + encodeURIComponent(key) + '/' + (on ? 'apply' : 'revert'),
+    {method:'POST',headers:{'X-Token':TOKEN}})
+    .then(function(r){ return r.json(); }).then(function(d){
+      if(!d.ok){ cb.checked = !on; toast(d.error || 'Failed', false); }
+      else toast((on ? 'Applied' : 'Reverted') + (d.restore ? ' - restore pt' : ''), true);
+    }).catch(function(){ cb.checked = !on; toast('Error', false); })
+    .then(function(){ cb.disabled = false; });
+}
+function manualRefresh(){
+  fetch('/api/tweaks/refresh', {method:'POST',headers:{'X-Token':TOKEN}})
+    .then(function(){ toast('Refreshing...', true);
+      setTimeout(function(){ clearTimeout(tweakPoll); loadTweaks(); }, 1000);
+    }).catch(function(){ toast('Error', false); });
+}
+function revertAll(){
+  if(!confirm('Revert ALL tweaks?')) return;
+  fetch('/api/tweaks/revert-all', {method:'POST',headers:{'X-Token':TOKEN}})
+    .then(function(){ toast('Reverting...', true);
+      setTimeout(function(){ clearTimeout(tweakPoll); loadTweaks(); }, 2000);
+    }).catch(function(){ toast('Error', false); });
+}
+
+/* ---------- Scripts ---------- */
+function loadScripts(){
+  fetch('/api/scripts').then(function(r){ return r.json(); }).then(function(scripts){
+    var box = $('scripts');
+    box.innerHTML = '';
+    for(var name in scripts){
+      if(!scripts.hasOwnProperty(name)) continue;
+      var s = scripts[name];
+      var div = document.createElement('div');
+      div.className = 'tweak';
+      div.innerHTML = '<div class="info"><div class="t">' + esc(s.title) +
+        '</div><div class="d">' + esc(s.desc) +
+        '</div></div><button class="btn">Run</button>';
+      box.appendChild(div);
+      (function(nm, btn){ btn.addEventListener('click', function(){ runScript(nm, btn); }); })
+        (name, div.querySelector('button'));
+    }
+  }).catch(function(){
+    $('scripts').innerHTML = '<div class="loading" style="color:#ff5b5b">Failed</div>';
+  });
+}
+function runScript(name, btn){
+  if(!confirm('Run "' + name + '"?')) return;
+  btn.disabled = true; var orig = btn.textContent; btn.textContent = '...';
+  fetch('/api/script/' + encodeURIComponent(name), {method:'POST',headers:{'X-Token':TOKEN}})
+    .then(function(r){ return r.json(); }).then(function(d){
+      toast(d.ok ? ('Done' + (d.restore ? ' - restore pt' : '')) :
+        ('Error: ' + ((d.output || 'failed').substring(0, 60))), d.ok);
+    }).catch(function(){ toast('Error', false); })
+    .then(function(){ btn.disabled = false; btn.textContent = orig; });
+}
+
+/* ---------- System tab ---------- */
+function power(action){
+  if(!confirm('Confirm: ' + action.toUpperCase() + '?')) return;
+  fetch('/api/power', {
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-Token':TOKEN},
+    body: JSON.stringify({action: action, delay: 30})
+  }).then(function(r){ return r.json(); }).then(function(d){
+    if(d.ok){
+      toast(action === 'lock' ? 'Locking' : (action + ' in 30s'), true);
+      if(action === 'shutdown' || action === 'restart'){
+        $('cancelPower').style.display = 'block';
+        setTimeout(function(){ $('cancelPower').style.display = 'none'; }, 35000);
+      }
+    } else toast(d.error || 'Failed', false);
+  }).catch(function(){ toast('Error', false); });
+}
+function powerCancel(){
+  fetch('/api/power/cancel', {method:'POST',headers:{'X-Token':TOKEN}})
+    .then(function(){ toast('Cancelled', true); $('cancelPower').style.display = 'none'; })
+    .catch(function(){ toast('Error', false); });
+}
+function loadProcesses(btn){
+  btn.disabled = true; var orig = btn.textContent; btn.textContent = '...';
+  fetch('/api/processes').then(function(r){ return r.json(); }).then(function(d){
+    var box = $('processes'); box.innerHTML = '';
+    for(var i = 0; i < d.processes.length; i++){
+      var p = d.processes[i];
+      var row = document.createElement('div');
+      row.className = 'proc-row';
+      row.innerHTML = '<span class="name">' + esc(p.name) + '</span>' +
+        '<span class="stats">' + p.cpu + '% - ' + p.mem + '%</span>' +
+        '<button class="btn btn-danger" style="padding:6px 10px;font-size:.75rem">Kill</button>';
+      box.appendChild(row);
+      (function(pid, pname){ row.querySelector('button').addEventListener('click', function(){ killProc(pid, pname); }); })(p.pid, p.name);
+    }
+  }).catch(function(){ toast('Error', false); })
+  .then(function(){ btn.disabled = false; btn.textContent = orig; });
+}
+function killProc(pid, name){
+  if(!confirm('Kill ' + name + ' (pid ' + pid + ')?')) return;
+  fetch('/api/process/kill', {
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-Token':TOKEN},
+    body: JSON.stringify({pid: pid})
+  }).then(function(r){ return r.json(); }).then(function(d){
+    toast(d.ok ? ('Killed ' + d.killed) : (d.error || 'Failed'), d.ok);
+  }).catch(function(){ toast('Error', false); });
+}
+function loadDisks(btn){
+  btn.disabled = true; var orig = btn.textContent; btn.textContent = '...';
+  fetch('/api/disk').then(function(r){ return r.json(); }).then(function(d){
+    var box = $('disks'); box.innerHTML = '';
+    for(var i = 0; i < d.disks.length; i++){
+      var dk = d.disks[i];
+      var row = document.createElement('div');
+      row.className = 'info-row';
+      row.innerHTML = '<span class="k">' + esc(dk.mount) + '</span>' +
+        '<span class="v">' + dk.used + '/' + dk.total + ' GB (' + dk.percent + '%)</span>';
+      box.appendChild(row);
+    }
+  }).catch(function(){ toast('Error', false); })
+  .then(function(){ btn.disabled = false; btn.textContent = orig; });
+}
+function loadNetwork(btn){
+  btn.disabled = true; var orig = btn.textContent; btn.textContent = '...';
+  fetch('/api/network').then(function(r){ return r.json(); }).then(function(d){
+    var box = $('network'); box.innerHTML = '';
+    var h = document.createElement('div');
+    h.className = 'info-row';
+    h.innerHTML = '<span class="k">Hostname</span><span class="v">' + esc(d.hostname) + '</span>';
+    box.appendChild(h);
+    for(var i = 0; i < d.ips.length; i++){
+      var ip = d.ips[i];
+      var row = document.createElement('div');
+      row.className = 'info-row';
+      row.innerHTML = '<span class="k">' + esc(ip.iface) + '</span><span class="v">' + esc(ip.ip) + '</span>';
+      box.appendChild(row);
+    }
+  }).catch(function(){ toast('Error', false); })
+  .then(function(){ btn.disabled = false; btn.textContent = orig; });
+}
+function loadStartup(btn){
+  btn.disabled = true; var orig = btn.textContent; btn.textContent = '...';
+  fetch('/api/startup').then(function(r){ return r.json(); }).then(function(d){
+    var box = $('startup'); box.innerHTML = '';
+    if(d.error){
+      box.innerHTML = '<div class="loading" style="color:#ff5b5b">' + esc(d.error) + '</div>';
+    } else if(!d.items || d.items.length === 0){
+      box.innerHTML = '<div class="loading">No startup items</div>';
+    } else {
+      for(var i = 0; i < d.items.length; i++){
+        var it = d.items[i];
+        var row = document.createElement('div');
+        row.className = 'info-row';
+        row.innerHTML = '<span class="k">' + esc(it.Name) + '</span>' +
+          '<span class="v">' + esc(it.Location) + '</span>';
+        box.appendChild(row);
+      }
+    }
+  }).catch(function(){ toast('Error', false); })
+  .then(function(){ btn.disabled = false; btn.textContent = orig; });
+}
+
+/* ---------- Init ---------- */
+loadConfig();
+loadBoost();
+loadTweaks();
+loadScripts();
+</script></body></html>
