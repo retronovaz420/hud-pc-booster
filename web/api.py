@@ -105,7 +105,9 @@ def api_health():
 
 @app.route("/api/metrics")
 def api_metrics():
-    return jsonify(state.snapshot_metrics())
+    m = state.snapshot_metrics()
+    m["boost_on"] = _load_boost()
+    return jsonify(m)
 
 
 @app.route("/api/history")

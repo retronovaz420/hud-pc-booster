@@ -3,253 +3,340 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>HUD</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
-  background:#05070b;color:#e6f1ff;padding:12px;position:relative;overflow-x:hidden;min-height:100vh}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{--accent:#39d98a;--accent2:#3aa0ff;--bg:#05070b;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  background:var(--bg);color:#e6f1ff;padding:12px;position:relative;
+  overflow-x:hidden;min-height:100vh;transition:background .4s ease}
+body.theme-matrix{--accent:#00ff41;--accent2:#00aa22;--bg:#000a00}
+body.theme-synthwave{--accent:#ff00ff;--accent2:#00ffff;--bg:#1a0033}
 body::before,body::after{content:'';position:fixed;border-radius:50%;filter:blur(80px);
   z-index:-1;opacity:.35;pointer-events:none}
-body::before{width:340px;height:340px;background:radial-gradient(circle,#39d98a,transparent 70%);
+body::before{width:340px;height:340px;
+  background:radial-gradient(circle,var(--accent),transparent 70%);
   top:-100px;left:-100px;animation:orb1 22s ease-in-out infinite}
-body::after{width:340px;height:340px;background:radial-gradient(circle,#3aa0ff,transparent 70%);
+body::after{width:340px;height:340px;
+  background:radial-gradient(circle,var(--accent2),transparent 70%);
   bottom:-100px;right:-100px;animation:orb2 26s ease-in-out infinite}
 @keyframes orb1{0%,100%{transform:translate(0,0)}50%{transform:translate(120px,80px)}}
 @keyframes orb2{0%,100%{transform:translate(0,0)}50%{transform:translate(-120px,-80px)}}
-.card{width:100%;max-width:440px;margin:0 auto;position:relative;
+.card{width:100%;max-width:440px;margin:0 auto;position:relative;overflow:hidden;
   background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.02));
-  border:1px solid rgba(255,255,255,.14);border-radius:30px;padding:20px 18px;
+  border:1px solid rgba(255,255,255,.14);border-radius:30px;padding:18px 16px;
   backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);
-  box-shadow:0 0 60px rgba(57,217,138,.06),0 24px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
-.header{display:flex;align-items:center;gap:10px;margin:0 0 14px 4px}
-.live-dot{width:10px;height:10px;border-radius:50%;background:#39d98a;
-  box-shadow:0 0 0 0 rgba(57,217,138,.7);animation:livePulse 2s infinite}
-@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(57,217,138,.7)}
-  70%{box-shadow:0 0 0 10px rgba(57,217,138,0)}100%{box-shadow:0 0 0 0 rgba(57,217,138,0)}}
-.live-dot.stale{background:#f0c23b;animation:none}
-.live-dot.dead{background:#ff5b5b;animation:none}
-.header .title{font-size:1rem;letter-spacing:.22em;text-transform:uppercase;
-  color:#8fd0ff;font-weight:600}
-.header .link{margin-left:auto;color:#7b8ea3;text-decoration:none;
-  font-size:.68rem;letter-spacing:.1em;font-weight:600}
-
-/* Compact FPS strip */
-.fps-strip{display:flex;align-items:center;gap:10px;padding:10px 16px;margin:0 0 12px;
+  box-shadow:0 0 60px rgba(57,217,138,.06),0 24px 70px rgba(0,0,0,.6),
+    inset 0 1px 0 rgba(255,255,255,.18);
+  transition:box-shadow .4s ease}
+.card.boost-active{animation:boostPulse 2.4s ease-in-out infinite}
+@keyframes boostPulse{
+  0%,100%{box-shadow:0 0 60px color-mix(in srgb,var(--accent) 25%,transparent),
+    0 24px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
+  50%{box-shadow:0 0 110px color-mix(in srgb,var(--accent) 45%,transparent),
+    0 24px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}}
+body.celebrate .card{animation:celebratePulse .5s ease 4}
+@keyframes celebratePulse{
+  0%,100%{filter:brightness(1)}
+  50%{filter:brightness(1.4)}}
+.scanline{position:absolute;left:0;right:0;height:2px;pointer-events:none;z-index:2;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  animation:scan 4s ease-in-out infinite;opacity:.6}
+@keyframes scan{0%{top:-2px;opacity:0}10%{opacity:.6}90%{opacity:.6}100%{top:100%;opacity:0}}
+.header{display:flex;align-items:center;gap:10px;margin:0 0 10px 4px;position:relative;z-index:3}
+.live-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 0 var(--accent);animation:livePulse 2s infinite}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 var(--accent)}
+  70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.live-dot.stale{background:#f0c23b;animation:none;box-shadow:0 0 8px #f0c23b}
+.live-dot.dead{background:#ff5b5b;animation:none;box-shadow:0 0 8px #ff5b5b}
+.header .title{font-size:.95rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--accent);font-weight:700}
+.theme-switcher{margin-left:auto;display:flex;gap:6px}
+.theme-btn{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.2);
+  cursor:pointer;transition:transform .2s,border-color .2s;background:transparent;padding:0}
+.theme-btn[data-theme="cyber"]{background:#39d98a}
+.theme-btn[data-theme="matrix"]{background:#00ff41}
+.theme-btn[data-theme="synthwave"]{background:linear-gradient(135deg,#ff00ff,#00ffff)}
+.theme-btn.active{border-color:#fff;transform:scale(1.15)}
+.theme-btn:active{transform:scale(.9)}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px;min-height:0;position:relative;z-index:3}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:.65rem;
+  letter-spacing:.15em;text-transform:uppercase;font-weight:800;
+  padding:4px 10px;border-radius:20px;animation:badgeIn .3s ease}
+@keyframes badgeIn{from{opacity:0;transform:translateY(-6px) scale(.9)}
+  to{opacity:1;transform:translateY(0) scale(1)}}
+.badge-good{background:rgba(57,217,138,.2);color:#39d98a;border:1px solid rgba(57,217,138,.4)}
+.badge-warn{background:rgba(240,194,59,.2);color:#f0c23b;border:1px solid rgba(240,194,59,.4)}
+.badge-bad{background:rgba(255,91,91,.2);color:#ff5b5b;border:1px solid rgba(255,91,91,.4)}
+.badge-info{background:rgba(143,208,255,.2);color:#8fd0ff;border:1px solid rgba(143,208,255,.4)}
+.badge-boost{background:linear-gradient(135deg,rgba(57,217,138,.35),rgba(57,217,138,.15));
+  color:#39d98a;border:1px solid #39d98a;box-shadow:0 0 12px rgba(57,217,138,.4);
+  animation:badgeIn .3s ease,boostBadgePulse 1.6s ease-in-out infinite}
+@keyframes boostBadgePulse{0%,100%{box-shadow:0 0 12px rgba(57,217,138,.4)}
+  50%{box-shadow:0 0 20px rgba(57,217,138,.7)}}
+.fps-strip{display:flex;align-items:center;gap:8px;padding:8px 12px;margin:0 0 10px;
   background:linear-gradient(135deg,rgba(57,217,138,.14),rgba(57,217,138,.02));
-  border:1px solid rgba(57,217,138,.32);border-radius:16px;position:relative;overflow:hidden}
-.fps-strip::before{content:'';position:absolute;inset:0;
-  background:radial-gradient(circle at 10% 50%,rgba(57,217,138,.15),transparent 70%);
-  pointer-events:none}
-.fps-icon{font-size:1.3rem;position:relative}
-.fps-num{font-size:1.9rem;font-weight:800;color:#39d98a;line-height:1;
-  font-variant-numeric:tabular-nums;position:relative;
-  text-shadow:0 0 14px rgba(57,217,138,.4)}
-.fps-unit{font-size:.65rem;color:#7b8ea3;letter-spacing:.14em;font-weight:700;
+  border:1px solid rgba(57,217,138,.3);border-radius:14px;position:relative;overflow:hidden;
+  z-index:3}
+.fps-icon{font-size:1.1rem;position:relative}
+.fps-num{font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1;
+  font-variant-numeric:tabular-nums;position:relative;min-width:56px;
+  text-shadow:0 0 12px color-mix(in srgb,var(--accent) 50%,transparent)}
+.fps-unit{font-size:.6rem;color:#7b8ea3;letter-spacing:.14em;font-weight:700;
   text-transform:uppercase;position:relative}
-.fps-spark{flex:1;height:26px;display:block;position:relative;min-width:60px}
-.fps-spark-line{fill:none;stroke:#39d98a;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-
-/* Hero icon-gauges */
-.hero-gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
-.hg{text-align:center;position:relative}
-.hg svg{width:100%;max-width:120px;height:auto;display:block;margin:0 auto}
-.hg-bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:5}
-.hg-arc{fill:none;stroke:#39d98a;stroke-width:5;stroke-linecap:round;
-  transition:stroke-dashoffset .6s ease,stroke .3s ease,filter .3s ease}
-.hg-icon{font-size:30px;transition:filter .4s ease,opacity .4s ease;
-  filter:drop-shadow(0 0 0 transparent)}
-.hg-icon.warm{filter:drop-shadow(0 0 8px rgba(240,194,59,.8))}
-.hg-icon.hot{filter:drop-shadow(0 0 10px rgba(255,91,91,.9))}
-.hg-val{font-size:1.15rem;font-weight:800;color:#e6f1ff;
-  font-variant-numeric:tabular-nums;margin-top:6px}
-.hg-label{font-size:.65rem;color:#9db4c8;letter-spacing:.16em;
-  text-transform:uppercase;font-weight:700;margin-top:2px}
-
-/* Temp tiles */
-.temps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
-.temp-tile{padding:11px 14px;border-radius:16px;
-  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
-.tt-header{display:flex;align-items:center;gap:6px;margin-bottom:4px}
-.tt-icon{font-size:1rem}
-.tt-label{font-size:.62rem;color:#7b8ea3;letter-spacing:.15em;
-  text-transform:uppercase;font-weight:700}
-.tt-val{font-size:1.35rem;font-weight:800;color:#e6f1ff;
-  font-variant-numeric:tabular-nums}
-.tt-val .unit{font-size:.75rem;color:#7b8ea3;margin-left:2px;font-weight:500}
-.tt-bar{margin-top:8px;height:4px;border-radius:2px;
-  background:rgba(255,255,255,.08);overflow:hidden}
-.tt-fill{height:100%;width:0%;border-radius:2px;background:#39d98a;
-  transition:width .5s ease,background .3s}
-
-/* Detail grid 3x2 */
-.details{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
-.detail{padding:10px 6px;border-radius:14px;background:rgba(255,255,255,.04);
+.fps-chart{flex:1;height:26px;display:block;position:relative;min-width:60px}
+.dials{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px;
+  position:relative;z-index:3}
+.dial{text-align:center;position:relative}
+.dial svg{width:100%;max-width:130px;height:auto;display:block;margin:0 auto;overflow:visible}
+.dial-track{fill:none;stroke:rgba(255,255,255,.08);stroke-width:6;stroke-linecap:round}
+.dial-arc{fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:round;
+  transition:stroke-dashoffset .5s cubic-bezier(.4,0,.2,1),stroke .3s ease,filter .3s ease;
+  filter:drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 40%,transparent))}
+.dial-needle{stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;
+  transition:transform .5s cubic-bezier(.4,0,.2,1),stroke .3s ease;transform-origin:70px 70px}
+.dial-needle-shadow{stroke:rgba(0,0,0,.6);stroke-width:4;stroke-linecap:round;
+  transition:transform .5s cubic-bezier(.4,0,.2,1);transform-origin:70px 70px}
+.dial-cap{fill:#0c1218;stroke:var(--accent);stroke-width:2.5}
+.dial-icon{font-size:24px}
+.dial-val{font-size:1.05rem;font-weight:800;color:#e6f1ff;font-variant-numeric:tabular-nums;
+  margin-top:2px}
+.dial-label{font-size:.6rem;color:#9db4c8;letter-spacing:.16em;text-transform:uppercase;
+  font-weight:700;margin-top:2px}
+.temps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px;position:relative;z-index:3}
+.temp-tile{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.07)}
+.tt-h{display:flex;align-items:center;gap:5px;margin-bottom:3px}
+.tt-i{font-size:.95rem}
+.tt-l{font-size:.6rem;color:#7b8ea3;letter-spacing:.15em;text-transform:uppercase;font-weight:700}
+.tt-v{font-size:1.3rem;font-weight:800;color:#e6f1ff;font-variant-numeric:tabular-nums}
+.tt-v .u{font-size:.7rem;color:#7b8ea3;margin-left:2px;font-weight:500}
+.tt-bar{margin-top:6px;height:4px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}
+.tt-fill{height:100%;width:0%;border-radius:2px;background:var(--accent);
+  transition:width .5s ease,background .3s,box-shadow .3s;
+  box-shadow:0 0 8px color-mix(in srgb,var(--accent) 50%,transparent)}
+.charts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px;
+  position:relative;z-index:3}
+.chart-box{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.06)}
+.chart-label{font-size:.58rem;color:#7b8ea3;letter-spacing:.15em;text-transform:uppercase;
+  font-weight:700;margin-bottom:4px}
+.chart-svg{width:100%;height:34px;display:block}
+.chart-line{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.details{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px;
+  position:relative;z-index:3}
+.detail{padding:9px 4px;border-radius:12px;background:rgba(255,255,255,.04);
   border:1px solid rgba(255,255,255,.07);text-align:center;
-  transition:border-color .3s}
-.detail:hover{border-color:rgba(57,217,138,.3)}
-.d-icon{font-size:1.15rem;margin-bottom:3px}
-.d-val{font-size:.88rem;font-weight:800;color:#e6f1ff;
-  font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.d-val .unit{font-size:.6rem;color:#7b8ea3;margin-left:2px;font-weight:500}
-.d-label{font-size:.55rem;color:#7b8ea3;letter-spacing:.15em;
-  text-transform:uppercase;font-weight:700;margin-top:3px}
-
-/* Info strip */
-.info-strip{display:flex;gap:8px;padding:12px 16px;margin:0 0 12px;
-  border-radius:16px;background:rgba(255,255,255,.045);
-  border:1px solid rgba(255,255,255,.07);align-items:center}
-.ist{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
-.ist-icon{font-size:1.05rem}
-.ist-val{font-size:.88rem;font-weight:800;color:#e6f1ff;
-  font-variant-numeric:tabular-nums}
-.ist-val.health-good{color:#39d98a}
-.ist-val.health-warn{color:#f0c23b}
-.ist-val.health-bad{color:#ff5b5b}
-.ist-divider{width:1px;height:30px;background:rgba(255,255,255,.08)}
-
-/* Toggle + sizes */
+  transition:border-color .3s,transform .2s;cursor:default}
+.detail:hover{border-color:color-mix(in srgb,var(--accent) 40%,transparent);transform:translateY(-1px)}
+.d-i{font-size:1.1rem;margin-bottom:2px}
+.d-v{font-size:.85rem;font-weight:800;color:#e6f1ff;font-variant-numeric:tabular-nums;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d-v .u{font-size:.58rem;color:#7b8ea3;margin-left:2px;font-weight:500}
+.d-l{font-size:.52rem;color:#7b8ea3;letter-spacing:.15em;text-transform:uppercase;
+  font-weight:700;margin-top:2px}
+.info-strip{display:flex;gap:8px;padding:11px 14px;margin:0 0 10px;border-radius:14px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);
+  align-items:center;position:relative;z-index:3}
+.ist{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ist-i{font-size:.95rem}
+.ist-v{font-size:.85rem;font-weight:800;color:#e6f1ff;font-variant-numeric:tabular-nums}
+.ist-v.hg{color:#39d98a}.ist-v.hw{color:#f0c23b}.ist-v.hb{color:#ff5b5b}
+.ist-d{width:1px;height:28px;background:rgba(255,255,255,.08)}
 .toggle-row{display:flex;align-items:center;justify-content:space-between;
-  padding:13px 18px;margin:0 0 10px;border-radius:18px;
-  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
-.toggle-row .lbl{font-size:.88rem;color:#9db4c8;letter-spacing:.08em;
+  padding:12px 16px;margin:0 0 8px;border-radius:16px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);
+  position:relative;z-index:3}
+.toggle-row .lbl{font-size:.85rem;color:#9db4c8;letter-spacing:.08em;
   text-transform:uppercase;font-weight:600}
-.switch{position:relative;display:inline-block;width:52px;height:28px}
+.switch{position:relative;display:inline-block;width:50px;height:27px}
 .switch input{opacity:0;width:0;height:0}
 .slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;
-  background:#333;border-radius:28px;transition:.3s}
-.slider:before{position:absolute;content:"";height:22px;width:22px;
+  background:#333;border-radius:27px;transition:.3s}
+.slider:before{position:absolute;content:"";height:21px;width:21px;
   left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
-input:checked + .slider{background:#39d98a;box-shadow:0 0 12px rgba(57,217,138,.4)}
-input:checked + .slider:before{transform:translateX(24px)}
-.sizes{display:flex;gap:8px;margin-top:8px}
-.sizes button{flex:1;background:rgba(255,255,255,.08);
+input:checked + .slider{background:var(--accent);
+  box-shadow:0 0 14px color-mix(in srgb,var(--accent) 50%,transparent)}
+input:checked + .slider:before{transform:translateX(23px)}
+.sizes{display:flex;gap:6px;position:relative;z-index:3}
+.sizes button{flex:1;background:rgba(255,255,255,.06);
   border:1px solid rgba(255,255,255,.15);color:#e6f1ff;
-  padding:12px 0;border-radius:14px;font-weight:700;cursor:pointer;font-size:1rem;
-  transition:all .2s}
-.sizes button:active{background:rgba(255,255,255,.2)}
-.sizes button.on{background:rgba(57,217,138,.25);border-color:#39d98a;
-  box-shadow:0 0 12px rgba(57,217,138,.25)}
-</style></head><body>
-<div class="card">
+  padding:10px 0;border-radius:12px;font-weight:700;cursor:pointer;font-size:.9rem;
+  transition:all .2s;position:relative;overflow:hidden}
+.sizes button:active{transform:scale(.96)}
+.sizes button.on{background:color-mix(in srgb,var(--accent) 25%,transparent);
+  border-color:var(--accent);
+  box-shadow:0 0 12px color-mix(in srgb,var(--accent) 30%,transparent)}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);
+  transform:scale(0);animation:rippleAnim .6s ease-out;pointer-events:none}
+@keyframes rippleAnim{to{transform:scale(4);opacity:0}}
+</style></head><body class="theme-cyber">
+<div class="card" id="card">
+  <div class="scanline"></div>
   <div class="header">
     <span class="live-dot" id="liveDot"></span>
     <span class="title">Live HUD</span>
-    <a href="/debloat" class="link">CONTROL -></a>
+    <div class="theme-switcher">
+      <button class="theme-btn active" data-theme="cyber" onclick="setTheme('cyber')"></button>
+      <button class="theme-btn" data-theme="matrix" onclick="setTheme('matrix')"></button>
+      <button class="theme-btn" data-theme="synthwave" onclick="setTheme('synthwave')"></button>
+    </div>
   </div>
+
+  <div class="badges" id="badges"></div>
 
   <div class="fps-strip">
     <span class="fps-icon">⚡</span>
     <span class="fps-num" id="fpsVal">0</span>
     <span class="fps-unit">FPS</span>
-    <svg class="fps-spark" viewBox="0 0 200 26" preserveAspectRatio="none">
-      <polyline class="fps-spark-line" id="fpsSpark" points=""/>
+    <svg class="fps-chart" viewBox="0 0 200 26" preserveAspectRatio="none">
+      <polyline class="chart-line" id="fpsChart" stroke="var(--accent)" points=""/>
     </svg>
   </div>
 
-  <div class="hero-gauges">
-    <div class="hg">
-      <svg viewBox="0 0 100 100">
-        <circle class="hg-bg" cx="50" cy="50" r="42"/>
-        <circle class="hg-arc" id="cpuArc" cx="50" cy="50" r="42"
-                stroke-dasharray="263.9" stroke-dashoffset="263.9"
-                transform="rotate(-90 50 50)"/>
-        <text class="hg-icon" id="cpuIcon" x="50" y="58" text-anchor="middle"
-              font-size="30">🧠</text>
+  <div class="dials">
+    <div class="dial">
+      <svg viewBox="0 0 140 140">
+        <path class="dial-track" d="M 34.6 105.4 A 50 50 0 1 1 105.4 105.4"/>
+        <path class="dial-arc" id="cpuArc" d="M 34.6 105.4 A 50 50 0 1 1 105.4 105.4"
+              stroke-dasharray="235.6" stroke-dashoffset="235.6"/>
+        <line class="dial-needle-shadow" id="cpuNeedleShadow"
+              x1="70" y1="70" x2="70" y2="25" transform="rotate(-135 70 70)"/>
+        <line class="dial-needle" id="cpuNeedle"
+              x1="70" y1="70" x2="70" y2="25" transform="rotate(-135 70 70)"/>
+        <circle class="dial-cap" cx="70" cy="70" r="8"/>
+        <text class="dial-icon" x="70" y="115" text-anchor="middle">🧠</text>
       </svg>
-      <div class="hg-val" id="cpuVal">0%</div>
-      <div class="hg-label">CPU</div>
+      <div class="dial-val" id="cpuVal">0%</div>
+      <div class="dial-label">CPU</div>
     </div>
-    <div class="hg">
-      <svg viewBox="0 0 100 100">
-        <circle class="hg-bg" cx="50" cy="50" r="42"/>
-        <circle class="hg-arc" id="gpuArc" cx="50" cy="50" r="42"
-                stroke-dasharray="263.9" stroke-dashoffset="263.9"
-                transform="rotate(-90 50 50)"/>
-        <text class="hg-icon" id="gpuIcon" x="50" y="58" text-anchor="middle"
-              font-size="30">🎮</text>
+    <div class="dial">
+      <svg viewBox="0 0 140 140">
+        <path class="dial-track" d="M 34.6 105.4 A 50 50 0 1 1 105.4 105.4"/>
+        <path class="dial-arc" id="gpuArc" d="M 34.6 105.4 A 50 50 0 1 1 105.4 105.4"
+              stroke-dasharray="235.6" stroke-dashoffset="235.6"/>
+        <line class="dial-needle-shadow" id="gpuNeedleShadow"
+              x1="70" y1="70" x2="70" y2="25" transform="rotate(-135 70 70)"/>
+        <line class="dial-needle" id="gpuNeedle"
+              x1="70" y1="70" x2="70" y2="25" transform="rotate(-135 70 70)"/>
+        <circle class="dial-cap" cx="70" cy="70" r="8"/>
+        <text class="dial-icon" x="70" y="115" text-anchor="middle">🎮</text>
       </svg>
-      <div class="hg-val" id="gpuVal">0%</div>
-      <div class="hg-label">GPU</div>
+      <div class="dial-val" id="gpuVal">0%</div>
+      <div class="dial-label">GPU</div>
     </div>
-    <div class="hg">
-      <svg viewBox="0 0 100 100">
-        <circle class="hg-bg" cx="50" cy="50" r="42"/>
-        <circle class="hg-arc" id="ramArc" cx="50" cy="50" r="42"
-                stroke-dasharray="263.9" stroke-dashoffset="263.9"
-                transform="rotate(-90 50 50)"/>
-        <text class="hg-icon" id="ramIcon" x="50" y="58" text-anchor="middle"
-              font-size="30">💾</text>
+    <div class="dial">
+      <svg viewBox="0 0 140 140">
+        <path class="dial-track" d="M 34.6 105.4 A 50 50 0 1 1 105.4 105.4"/>
+        <path class="dial-arc" id="ramArc" d="M 34.6 105.4 A 50 50 0 1 1 105.4 105.4"
+              stroke-dasharray="235.6" stroke-dashoffset="235.6"/>
+        <line class="dial-needle-shadow" id="ramNeedleShadow"
+              x1="70" y1="70" x2="70" y2="25" transform="rotate(-135 70 70)"/>
+        <line class="dial-needle" id="ramNeedle"
+              x1="70" y1="70" x2="70" y2="25" transform="rotate(-135 70 70)"/>
+        <circle class="dial-cap" cx="70" cy="70" r="8"/>
+        <text class="dial-icon" x="70" y="115" text-anchor="middle">💾</text>
       </svg>
-      <div class="hg-val" id="ramVal">0%</div>
-      <div class="hg-label">RAM</div>
+      <div class="dial-val" id="ramVal">0%</div>
+      <div class="dial-label">RAM</div>
     </div>
   </div>
 
   <div class="temps">
     <div class="temp-tile">
-      <div class="tt-header">
-        <span class="tt-icon">🌡️</span>
-        <span class="tt-label">CPU TEMP</span>
-      </div>
-      <div class="tt-val"><span id="ctempVal">0</span><span class="unit">°C</span></div>
+      <div class="tt-h"><span class="tt-i">🌡️</span><span class="tt-l">CPU TEMP</span></div>
+      <div class="tt-v"><span id="ctempVal">0</span><span class="u">°C</span></div>
       <div class="tt-bar"><div class="tt-fill" id="ctempBar"></div></div>
     </div>
     <div class="temp-tile">
-      <div class="tt-header">
-        <span class="tt-icon">🔥</span>
-        <span class="tt-label">GPU TEMP</span>
-      </div>
-      <div class="tt-val"><span id="gtempVal">0</span><span class="unit">°C</span></div>
+      <div class="tt-h"><span class="tt-i">🔥</span><span class="tt-l">GPU TEMP</span></div>
+      <div class="tt-v"><span id="gtempVal">0</span><span class="u">°C</span></div>
       <div class="tt-bar"><div class="tt-fill" id="gtempBar"></div></div>
+    </div>
+  </div>
+
+  <div class="charts">
+    <div class="chart-box">
+      <div class="chart-label">CPU</div>
+      <svg class="chart-svg" viewBox="0 0 100 34" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="cpuGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#39d98a" stop-opacity=".55"/>
+            <stop offset="1" stop-color="#39d98a" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <polygon id="cpuArea" fill="url(#cpuGrad)" points=""/>
+        <polyline class="chart-line" id="cpuChart" stroke="#39d98a" points=""/>
+      </svg>
+    </div>
+    <div class="chart-box">
+      <div class="chart-label">GPU</div>
+      <svg class="chart-svg" viewBox="0 0 100 34" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="gpuGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3aa0ff" stop-opacity=".55"/>
+            <stop offset="1" stop-color="#3aa0ff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <polygon id="gpuArea" fill="url(#gpuGrad)" points=""/>
+        <polyline class="chart-line" id="gpuChart" stroke="#3aa0ff" points=""/>
+      </svg>
+    </div>
+    <div class="chart-box">
+      <div class="chart-label">RAM</div>
+      <svg class="chart-svg" viewBox="0 0 100 34" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="ramGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8fd0ff" stop-opacity=".55"/>
+            <stop offset="1" stop-color="#8fd0ff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <polygon id="ramArea" fill="url(#ramGrad)" points=""/>
+        <polyline class="chart-line" id="ramChart" stroke="#8fd0ff" points=""/>
+      </svg>
     </div>
   </div>
 
   <div class="details">
     <div class="detail">
-      <div class="d-icon">📊</div>
-      <div class="d-val"><span id="vramVal">0</span><span class="unit">MB</span></div>
-      <div class="d-label">VRAM</div>
+      <div class="d-i">📊</div>
+      <div class="d-v"><span id="vramVal">0</span><span class="u">MB</span></div>
+      <div class="d-l">VRAM</div>
     </div>
     <div class="detail">
-      <div class="d-icon">🌀</div>
-      <div class="d-val"><span id="fanVal">--</span><span class="unit">RPM</span></div>
-      <div class="d-label">FAN</div>
+      <div class="d-i">🌀</div>
+      <div class="d-v"><span id="fanVal">--</span><span class="u">RPM</span></div>
+      <div class="d-l">FAN</div>
     </div>
     <div class="detail">
-      <div class="d-icon">⏱️</div>
-      <div class="d-val"><span id="clockVal">0</span><span class="unit">MHz</span></div>
-      <div class="d-label">CLOCK</div>
+      <div class="d-i">⏱️</div>
+      <div class="d-v"><span id="clockVal">0</span><span class="u">MHz</span></div>
+      <div class="d-l">CLOCK</div>
     </div>
     <div class="detail">
-      <div class="d-icon">⚡</div>
-      <div class="d-val"><span id="powerVal">0</span><span class="unit">W</span></div>
-      <div class="d-label">POWER</div>
+      <div class="d-i">⚡</div>
+      <div class="d-v"><span id="powerVal">0</span><span class="u">W</span></div>
+      <div class="d-l">POWER</div>
     </div>
     <div class="detail">
-      <div class="d-icon">🌐</div>
-      <div class="d-val"><span id="netVal">0/0</span></div>
-      <div class="d-label">NET KB/s</div>
+      <div class="d-i">🌐</div>
+      <div class="d-v"><span id="netVal">0/0</span></div>
+      <div class="d-l">NET KB/s</div>
     </div>
     <div class="detail">
-      <div class="d-icon">💽</div>
-      <div class="d-val"><span id="diskVal">0/0</span></div>
-      <div class="d-label">DISK MB/s</div>
+      <div class="d-i">💽</div>
+      <div class="d-v"><span id="diskVal">0/0</span></div>
+      <div class="d-l">DISK MB/s</div>
     </div>
   </div>
 
   <div class="info-strip">
-    <div class="ist">
-      <span class="ist-icon">⏳</span>
-      <span class="ist-val" id="uptimeVal">--</span>
-    </div>
-    <div class="ist-divider"></div>
-    <div class="ist">
-      <span class="ist-icon">❤️</span>
-      <span class="ist-val health-good" id="healthVal">100</span>
-    </div>
-    <div class="ist-divider" id="batDiv" style="display:none"></div>
+    <div class="ist"><span class="ist-i">⏳</span><span class="ist-v" id="uptimeVal">--</span></div>
+    <div class="ist-d"></div>
+    <div class="ist"><span class="ist-i">❤️</span><span class="ist-v hg" id="healthVal">100</span></div>
+    <div class="ist-d" id="batDiv" style="display:none"></div>
     <div class="ist" id="batItem" style="display:none">
-      <span class="ist-icon">🔋</span>
-      <span class="ist-val" id="batVal">--</span>
-    </div>
+      <span class="ist-i">🔋</span><span class="ist-v" id="batVal">--</span></div>
   </div>
 
   <div class="toggle-row">
@@ -261,58 +348,110 @@ input:checked + .slider:before{transform:translateX(24px)}
   </div>
 
   <div class="sizes">
-    <button id="sS" onclick="setSize('small')">S</button>
-    <button id="sM" onclick="setSize('medium')">M</button>
-    <button id="sL" onclick="setSize('large')">L</button>
+    <button id="sS" onclick="setSize('small', event)">S</button>
+    <button id="sM" onclick="setSize('medium', event)">M</button>
+    <button id="sL" onclick="setSize('large', event)">L</button>
   </div>
 </div>
 <script>
 var $ = function(id){ return document.getElementById(id); };
-var R = 42;
-var CIRC = 2 * Math.PI * R;
 var lastUpdate = 0;
+var ARC_LEN = 235.6;
 
+/* ===== Theme ===== */
+function setTheme(t){
+  document.body.className = 'theme-' + t;
+  try{ localStorage.setItem('hud_theme', t); }catch(e){}
+  var btns = document.querySelectorAll('.theme-btn');
+  for(var i = 0; i < btns.length; i++)
+    btns[i].classList.toggle('active', btns[i].dataset.theme === t);
+}
+(function restoreTheme(){
+  try{
+    var t = localStorage.getItem('hud_theme') || 'cyber';
+    if(t !== 'cyber') setTheme(t);
+  }catch(e){}
+})();
+
+/* ===== Ripple ===== */
+document.addEventListener('click', function(e){
+  var t = e.target;
+  while(t && t.tagName !== 'BUTTON') t = t.parentElement;
+  if(!t) return;
+  var rect = t.getBoundingClientRect();
+  var r = document.createElement('span');
+  r.className = 'ripple';
+  var size = Math.max(rect.width, rect.height);
+  r.style.width = r.style.height = size + 'px';
+  r.style.left = (e.clientX - rect.left - size/2) + 'px';
+  r.style.top = (e.clientY - rect.top - size/2) + 'px';
+  t.appendChild(r);
+  setTimeout(function(){ r.remove(); }, 600);
+});
+
+/* ===== Colors ===== */
 function colorFor(p){
   if(p >= 85) return '#ff5b5b';
   if(p >= 60) return '#f0c23b';
-  return '#39d98a';
+  return getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#39d98a';
 }
 function tempColor(t){
   if(t >= 85) return '#ff5b5b';
   if(t >= 70) return '#f0c23b';
   return '#39d98a';
 }
-function setGauge(id, pct){
+
+/* ===== Dial with needle ===== */
+function setDial(id, pct){
   pct = Math.max(0, Math.min(100, pct));
   var arc = $(id + 'Arc');
-  arc.style.strokeDashoffset = CIRC * (1 - pct / 100);
-  var c = colorFor(pct);
-  arc.style.stroke = c;
-  arc.style.filter = pct >= 60 ? 'drop-shadow(0 0 6px ' + c + ')' : '';
-  var icon = $(id + 'Icon');
-  if(icon){
-    icon.classList.toggle('hot', pct >= 85);
-    icon.classList.toggle('warm', pct >= 60 && pct < 85);
-  }
+  var needle = $(id + 'Needle');
+  var shadow = $(id + 'NeedleShadow');
+  var color = colorFor(pct);
+
+  arc.style.strokeDashoffset = ARC_LEN * (1 - pct / 100);
+  arc.style.stroke = color;
+  arc.style.filter = 'drop-shadow(0 0 ' + (pct > 60 ? 6 : 3) + 'px ' + color + ')';
+
+  var angle = -135 + (pct / 100) * 270;
+  var transform = 'rotate(' + angle + ' 70 70)';
+  needle.setAttribute('transform', transform);
+  if(shadow) shadow.setAttribute('transform', transform);
+  needle.style.stroke = color;
+
   $(id + 'Val').textContent = pct.toFixed(0) + '%';
 }
-function spark(id, data, w, h){
-  var el = $(id);
-  if(!data || data.length === 0){ el.setAttribute('points', ''); return; }
+
+/* ===== Charts (SVG polyline + area) ===== */
+function drawChart(lineId, areaId, data, w, h){
+  var el = $(lineId);
+  var area = $(areaId);
+  if(!data || data.length === 0){
+    el.setAttribute('points', '');
+    if(area) area.setAttribute('points', '');
+    return;
+  }
   var n = data.length;
-  var m = Math.max(1, Math.max.apply(null, data));
+  var max = Math.max(1, Math.max.apply(null, data));
   var pts = [];
   for(var i = 0; i < n; i++){
     var x = (i / (n - 1 || 1)) * w;
-    var y = h - (data[i] / m) * h;
+    var y = h - (data[i] / max) * h;
     pts.push(x.toFixed(1) + ',' + y.toFixed(1));
   }
   el.setAttribute('points', pts.join(' '));
+  if(area){
+    var arr = pts.slice();
+    arr.push(w + ',' + h);
+    arr.push('0,' + h);
+    area.setAttribute('points', arr.join(' '));
+  }
 }
+
+/* ===== Utilities ===== */
 function fmtUptime(s){
-  var d = Math.floor(s / 86400);
-  var h = Math.floor((s % 86400) / 3600);
-  var m = Math.floor((s % 3600) / 60);
+  var d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600),
+      m = Math.floor((s % 3600) / 60);
   if(d > 0) return d + 'd ' + h + 'h';
   if(h > 0) return h + 'h ' + m + 'm';
   return m + 'm';
@@ -322,6 +461,36 @@ function updateLiveDot(){
   var age = Date.now() - lastUpdate;
   el.className = 'live-dot' + (age > 5000 ? ' dead' : (age > 2000 ? ' stale' : ''));
 }
+
+/* ===== Achievement badges ===== */
+function updateBadges(m){
+  var badges = [];
+  if(m.boost_on){
+    badges.push({ text: '⚡ BOOST', cls: 'boost' });
+  }
+  if(m.health >= 90) badges.push({ text: '✓ OPTIMAL', cls: 'good' });
+  else if(m.health < 60) badges.push({ text: '⚠ HEAVY LOAD', cls: 'bad' });
+  if(m.gpu >= 80) badges.push({ text: '🎮 GAMING', cls: 'info' });
+  if(m.ctemp >= 75 || m.temp >= 80) badges.push({ text: '🔥 HOT', cls: 'warn' });
+  if(m.cpu >= 90) badges.push({ text: '⚙ CPU LOAD', cls: 'warn' });
+
+  var box = $('badges');
+  var current = box.children.length;
+  if(current !== badges.length ||
+     (badges.length && box.children[0] &&
+      box.children[0].textContent !== badges[0].text)){
+    box.innerHTML = '';
+    badges.forEach(function(b){
+      var el = document.createElement('span');
+      el.className = 'badge badge-' + b.cls;
+      el.textContent = b.text;
+      box.appendChild(el);
+    });
+  }
+}
+
+/* ===== Main tick ===== */
+var prevBoost = false;
 async function tick(){
   try{
     var mr = await fetch('/api/metrics');
@@ -331,9 +500,9 @@ async function tick(){
     lastUpdate = Date.now();
     updateLiveDot();
 
-    setGauge('cpu', m.cpu);
-    setGauge('gpu', m.gpu);
-    setGauge('ram', m.ram);
+    setDial('cpu', m.cpu);
+    setDial('gpu', m.gpu);
+    setDial('ram', m.ram);
 
     $('fpsVal').textContent = m.fps;
 
@@ -363,14 +532,27 @@ async function tick(){
 
     var hv = $('healthVal');
     hv.textContent = m.health;
-    hv.className = 'ist-val' + (m.health < 60 ? ' health-bad' : (m.health < 80 ? ' health-warn' : ' health-good'));
+    hv.className = 'ist-v' + (m.health < 60 ? ' hb' : (m.health < 80 ? ' hw' : ' hg'));
 
     $('overlayToggle').checked = m.overlay;
 
-    spark('fpsSpark', h.fps, 200, 26);
+    drawChart('cpuChart', 'cpuArea', h.cpu, 100, 34);
+    drawChart('gpuChart', 'gpuArea', h.gpu, 100, 34);
+    drawChart('ramChart', 'ramArea', h.ram, 100, 34);
+    drawChart('fpsChart', null, h.fps, 200, 26);
+
+    updateBadges(m);
+
+    var boostNow = !!m.boost_on;
+    $('card').classList.toggle('boost-active', boostNow);
+    if(boostNow && !prevBoost){
+      document.body.classList.add('celebrate');
+      setTimeout(function(){ document.body.classList.remove('celebrate'); }, 2000);
+    }
+    prevBoost = boostNow;
   } catch(e){}
 }
-async function setSize(s){
+async function setSize(s, e){
   try{
     await fetch('/api/resize?size=' + s);
     var ks = ['sS','sM','sL'];

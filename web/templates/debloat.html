@@ -3,42 +3,62 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Control</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
-  background:#05070b;color:#e6f1ff;padding:16px;position:relative;overflow-x:hidden}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{--accent:#39d98a;--accent2:#3aa0ff;--bg:#05070b;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  background:var(--bg);color:#e6f1ff;padding:16px;position:relative;
+  overflow-x:hidden;transition:background .4s ease}
+body.theme-matrix{--accent:#00ff41;--accent2:#00aa22;--bg:#000a00}
+body.theme-synthwave{--accent:#ff00ff;--accent2:#00ffff;--bg:#1a0033}
 body::before,body::after{content:'';position:fixed;border-radius:50%;filter:blur(80px);
   z-index:-1;opacity:.35;pointer-events:none}
-body::before{width:340px;height:340px;background:radial-gradient(circle,#39d98a,transparent 70%);
+body::before{width:340px;height:340px;
+  background:radial-gradient(circle,var(--accent),transparent 70%);
   top:-100px;left:-100px;animation:orb1 22s ease-in-out infinite}
-body::after{width:340px;height:340px;background:radial-gradient(circle,#3aa0ff,transparent 70%);
+body::after{width:340px;height:340px;
+  background:radial-gradient(circle,var(--accent2),transparent 70%);
   bottom:-100px;right:-100px;animation:orb2 26s ease-in-out infinite}
 @keyframes orb1{0%,100%{transform:translate(0,0)}50%{transform:translate(120px,80px)}}
 @keyframes orb2{0%,100%{transform:translate(0,0)}50%{transform:translate(-120px,-80px)}}
-.card{width:100%;max-width:430px;margin:0 auto 16px;position:relative;
+.card{width:100%;max-width:430px;margin:0 auto 16px;position:relative;overflow:hidden;
   background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.02));
   border:1px solid rgba(255,255,255,.14);border-radius:30px;padding:22px 20px;
   backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);
-  box-shadow:0 0 60px rgba(57,217,138,.06),0 24px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
+  box-shadow:0 24px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18);
+  transition:box-shadow .4s ease}
+.card.boost-active{animation:boostPulse 2.4s ease-in-out infinite}
+@keyframes boostPulse{
+  0%,100%{box-shadow:0 0 60px color-mix(in srgb,var(--accent) 25%,transparent),
+    0 24px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
+  50%{box-shadow:0 0 110px color-mix(in srgb,var(--accent) 45%,transparent),
+    0 24px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}}
+.scanline{position:absolute;left:0;right:0;height:2px;pointer-events:none;z-index:2;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  animation:scan 4s ease-in-out infinite;opacity:.5}
+@keyframes scan{0%{top:-2px;opacity:0}10%{opacity:.5}90%{opacity:.5}100%{top:100%;opacity:0}}
 .title{display:flex;align-items:center;gap:10px;font-size:1rem;letter-spacing:.22em;
-  text-transform:uppercase;color:#8fd0ff;margin:0 0 16px 4px;font-weight:600}
+  text-transform:uppercase;color:var(--accent);margin:0 0 16px 4px;font-weight:700;
+  position:relative;z-index:3}
 .title a{color:#7b8ea3;text-decoration:none;margin-left:auto;font-size:1.4rem;line-height:1}
-.tabs{display:flex;gap:6px;margin:0 0 16px 0}
-.tab-btn{flex:1;padding:11px 4px;background:rgba(255,255,255,.05);
+.tabs{display:flex;gap:6px;margin:0 0 16px 0;position:relative;z-index:3}
+.tab-btn{flex:1;padding:10px 4px;background:rgba(255,255,255,.05);
   border:1px solid rgba(255,255,255,.08);color:#9db4c8;border-radius:12px;
-  font-weight:700;font-size:.78rem;cursor:pointer;letter-spacing:.04em;
-  transition:all .2s}
-.tab-btn:hover{border-color:rgba(57,217,138,.35);color:#e6f1ff}
-.tab-btn.active{background:rgba(57,217,138,.2);color:#39d98a;border-color:#39d98a;
-  box-shadow:0 0 12px rgba(57,217,138,.2)}
-.tab-btn .ico{font-size:1rem;display:block;margin-bottom:2px}
-.tab-content{display:none}
+  font-weight:700;font-size:.75rem;cursor:pointer;letter-spacing:.04em;
+  transition:all .25s;position:relative;overflow:hidden}
+.tab-btn:hover{border-color:color-mix(in srgb,var(--accent) 40%,transparent);color:#e6f1ff}
+.tab-btn.active{background:color-mix(in srgb,var(--accent) 20%,transparent);
+  color:var(--accent);border-color:var(--accent);
+  box-shadow:0 0 14px color-mix(in srgb,var(--accent) 30%,transparent)}
+.tab-btn .ico{font-size:1.05rem;display:block;margin-bottom:2px}
+.tab-content{display:none;position:relative;z-index:3}
 .tab-content.active{display:block;animation:fadeIn .25s ease}
-@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 .section{font-size:.75rem;color:#7b8ea3;letter-spacing:.18em;text-transform:uppercase;
   font-weight:700;margin:18px 6px 8px}
 .tweak{display:flex;align-items:center;gap:10px;padding:13px 16px;margin:7px 0;
   background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:18px;
-  transition:border-color .2s}
+  transition:border-color .2s,background .2s}
 .tweak:hover{border-color:rgba(255,255,255,.15)}
 .tweak .info{flex:1;min-width:0}
 .tweak .t{font-size:.92rem;font-weight:600;color:#e6f1ff}
@@ -50,19 +70,24 @@ body::after{width:340px;height:340px;background:radial-gradient(circle,#3aa0ff,t
   background:#333;border-radius:26px;transition:.3s}
 .slider:before{position:absolute;content:"";height:20px;width:20px;
   left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
-input:checked + .slider{background:#39d98a;box-shadow:0 0 10px rgba(57,217,138,.4)}
+input:checked + .slider{background:var(--accent);
+  box-shadow:0 0 12px color-mix(in srgb,var(--accent) 50%,transparent)}
 input:checked + .slider:before{transform:translateX(22px)}
 .pin-btn{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);
   color:#7b8ea3;padding:7px 10px;border-radius:10px;font-size:.7rem;font-weight:700;
-  cursor:pointer;flex-shrink:0;letter-spacing:.05em;transition:all .2s}
-.pin-btn.on{background:rgba(57,217,138,.2);border-color:#39d98a;color:#39d98a;
-  box-shadow:0 0 10px rgba(57,217,138,.2)}
+  cursor:pointer;flex-shrink:0;letter-spacing:.05em;transition:all .2s;
+  position:relative;overflow:hidden}
+.pin-btn.on{background:color-mix(in srgb,var(--accent) 20%,transparent);
+  border-color:var(--accent);color:var(--accent);
+  box-shadow:0 0 10px color-mix(in srgb,var(--accent) 30%,transparent)}
 .pin-btn:active{background:rgba(255,255,255,.15)}
-.btn{background:rgba(57,217,138,.2);border:1px solid rgba(57,217,138,.4);
-  color:#39d98a;padding:9px 16px;border-radius:12px;font-weight:700;cursor:pointer;
-  font-size:.88rem;transition:all .2s}
-.btn:hover{background:rgba(57,217,138,.32)}
-.btn:active{background:rgba(57,217,138,.45)}
+.btn{background:color-mix(in srgb,var(--accent) 20%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);
+  color:var(--accent);padding:9px 16px;border-radius:12px;font-weight:700;
+  cursor:pointer;font-size:.88rem;transition:all .2s;
+  position:relative;overflow:hidden}
+.btn:hover{background:color-mix(in srgb,var(--accent) 32%,transparent)}
+.btn:active{background:color-mix(in srgb,var(--accent) 45%,transparent);transform:scale(.97)}
 .btn:disabled{opacity:.5;cursor:wait}
 .btn-wide{width:100%;padding:12px;margin:6px 0;font-size:.95rem}
 .btn-danger{background:rgba(255,92,92,.15);border-color:rgba(255,92,92,.4);color:#ff5b5b}
@@ -71,37 +96,63 @@ input:checked + .slider:before{transform:translateX(22px)}
 .btn-info:hover{background:rgba(143,208,255,.22)}
 .btn-warn{background:rgba(240,194,59,.15);border-color:rgba(240,194,59,.4);color:#f0c23b}
 .btn-warn:hover{background:rgba(240,194,59,.25)}
-.btn-boost{background:linear-gradient(135deg,rgba(57,217,138,.35),rgba(57,217,138,.15));
-  border:2px solid #39d98a;color:#39d98a;font-size:1rem;padding:14px;
+.btn-boost{background:linear-gradient(135deg,
+  color-mix(in srgb,var(--accent) 35%,transparent),
+  color-mix(in srgb,var(--accent) 15%,transparent));
+  border:2px solid var(--accent);color:var(--accent);font-size:1rem;padding:14px;
   letter-spacing:.05em;text-transform:uppercase;font-weight:800}
-.btn-boost:hover{background:linear-gradient(135deg,rgba(57,217,138,.5),rgba(57,217,138,.25));
-  box-shadow:0 0 20px rgba(57,217,138,.3)}
-.gamemode-card{background:linear-gradient(135deg,rgba(57,217,138,.15),rgba(57,217,138,.02));
-  border:1px solid rgba(57,217,138,.35);border-radius:20px;padding:18px;margin:8px 0;
-  text-align:center;position:relative;overflow:hidden}
+.btn-boost:hover{background:linear-gradient(135deg,
+  color-mix(in srgb,var(--accent) 50%,transparent),
+  color-mix(in srgb,var(--accent) 25%,transparent));
+  box-shadow:0 0 20px color-mix(in srgb,var(--accent) 30%,transparent)}
+.gamemode-card{background:linear-gradient(135deg,
+  color-mix(in srgb,var(--accent) 15%,transparent),
+  color-mix(in srgb,var(--accent) 2%,transparent));
+  border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);
+  border-radius:20px;padding:18px;margin:8px 0;text-align:center;position:relative;overflow:hidden}
 .gamemode-card::before{content:'';position:absolute;inset:0;
-  background:radial-gradient(circle at 50% 0%,rgba(57,217,138,.15),transparent 70%);
+  background:radial-gradient(circle at 50% 0%,
+    color-mix(in srgb,var(--accent) 15%,transparent),transparent 70%);
   pointer-events:none}
-.gamemode-card h3{margin:0 0 8px;color:#39d98a;font-size:1.1rem;letter-spacing:.15em;position:relative}
-.gamemode-card p{margin:0 0 12px;font-size:.82rem;color:#9db4c8;line-height:1.5;position:relative}
+.gamemode-card h3{margin:0 0 8px;color:var(--accent);font-size:1.1rem;letter-spacing:.15em;
+  position:relative}
+.gamemode-card p{margin:0 0 12px;font-size:.82rem;color:#9db4c8;line-height:1.5;
+  position:relative}
 .boost-status{font-size:1.6rem;font-weight:800;color:#7b8ea3;
   letter-spacing:.15em;margin:0 0 14px;text-align:center;
   font-variant-numeric:tabular-nums;transition:all .3s;position:relative}
-.boost-status.on{color:#39d98a;text-shadow:0 0 20px rgba(57,217,138,.6)}
+.boost-status.on{color:var(--accent);
+  text-shadow:0 0 20px color-mix(in srgb,var(--accent) 60%,transparent)}
 .gamemode-buttons{display:flex;gap:8px;position:relative}
 .gamemode-buttons .btn{flex:1;padding:12px}
 .power-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .power-grid .btn{padding:14px 8px;font-size:.9rem}
 .loading{text-align:center;padding:30px;color:#7b8ea3;font-size:.9rem}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);
-  padding:12px 22px;background:#1e2a38;border:1px solid #39d98a;border-radius:14px;
-  color:#39d98a;font-size:.9rem;transition:transform .3s ease,opacity .3s ease;
+.skeleton{display:flex;align-items:center;gap:10px;padding:13px 16px;margin:7px 0;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);
+  border-radius:18px;min-height:52px}
+.sk-line{height:10px;border-radius:5px;
+  background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,
+    rgba(255,255,255,.1) 50%,rgba(255,255,255,.04) 75%);
+  background-size:200% 100%;animation:shimmer 1.5s infinite;flex:1}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.sk-circle{width:48px;height:26px;border-radius:13px;
+  background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,
+    rgba(255,255,255,.1) 50%,rgba(255,255,255,.04) 75%);
+  background-size:200% 100%;animation:shimmer 1.5s infinite;flex-shrink:0}
+.toast{position:fixed;bottom:20px;left:50%;
+  transform:translateX(-50%) translateY(80px);
+  padding:12px 22px;background:#1e2a38;border:1px solid var(--accent);
+  border-radius:14px;color:var(--accent);font-size:.9rem;
+  transition:transform .3s ease,opacity .3s ease;
   opacity:0;pointer-events:none;z-index:10;max-width:80%;
   box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 .toast.err{border-color:#ff5b5b;color:#ff5b5b}
-.auto-row{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;
-  margin:8px 0;background:rgba(143,208,255,.08);border:1px solid rgba(143,208,255,.2);
+.auto-row{display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px;margin:8px 0;
+  background:color-mix(in srgb,var(--accent2) 8%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent2) 20%,transparent);
   border-radius:20px}
 .auto-row .t{font-size:.92rem;font-weight:600}
 .auto-row .d{font-size:.74rem;color:#7b8ea3;margin-top:3px}
@@ -110,25 +161,26 @@ input:checked + .slider:before{transform:translateX(22px)}
 @keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
 .proc-row{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:6px 0;
   background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
-  border-radius:14px;font-size:.85rem}
+  border-radius:14px;font-size:.85rem;transition:border-color .2s,background .2s}
+.proc-row:hover{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.06)}
 .proc-row .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;
   white-space:nowrap;font-weight:600}
 .proc-row .bar{width:60px;height:6px;background:rgba(255,255,255,.08);
   border-radius:3px;overflow:hidden;flex-shrink:0}
-.proc-row .bar-fill{height:100%;background:linear-gradient(90deg,#39d98a,#3aa0ff);
-  border-radius:3px;transition:width .3s}
+.proc-row .bar-fill{height:100%;border-radius:3px;
+  transition:width .3s,background .3s;box-shadow:0 0 6px currentColor}
 .proc-row .stats{color:#7b8ea3;font-size:.75rem;min-width:70px;text-align:right}
 .info-row{padding:10px 14px;margin:6px 0;background:rgba(255,255,255,.04);
   border:1px solid rgba(255,255,255,.07);border-radius:14px;font-size:.85rem;
   display:flex;justify-content:space-between;gap:10px}
 .info-row .k{color:#9db4c8}
-.info-row .v{color:#e6f1ff;font-weight:600;text-align:right;word-break:break-all;font-size:.8rem}
+.info-row .v{color:#e6f1ff;font-weight:600;text-align:right;
+  word-break:break-all;font-size:.8rem}
 .pin-note{font-size:.7rem;color:#7b8ea3;margin:10px 6px 0;line-height:1.4}
-
-/* Custom modal */
 .modal{display:none;position:fixed;inset:0;z-index:100;
-  background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  align-items:center;justify-content:center;padding:20px}
+  background:rgba(0,0,0,.72);backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);align-items:center;
+  justify-content:center;padding:20px}
 .modal.show{display:flex}
 .modal-content{max-width:340px;width:100%;
   background:linear-gradient(145deg,rgba(30,42,56,.98),rgba(15,25,35,.98));
@@ -136,23 +188,31 @@ input:checked + .slider:before{transform:translateX(22px)}
   padding:24px 22px;text-align:center;animation:modalIn .25s ease;
   box-shadow:0 24px 70px rgba(0,0,0,.8)}
 @keyframes modalIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
-.modal-icon{font-size:2.8rem;margin-bottom:8px}
+.modal-icon{font-size:2.8rem;margin-bottom:8px;animation:iconBounce .4s ease}
+@keyframes iconBounce{
+  0%{transform:scale(0) rotate(-20deg)}
+  60%{transform:scale(1.2) rotate(5deg)}
+  100%{transform:scale(1) rotate(0)}}
 .modal-content h3{margin:0 0 8px;color:#e6f1ff;font-size:1.15rem;font-weight:700}
 .modal-content p{margin:0 0 20px;color:#9db4c8;font-size:.85rem;line-height:1.5}
 .modal-buttons{display:flex;gap:8px}
 .modal-buttons .btn{flex:1;padding:12px}
-</style></head><body>
-<div class="card">
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);
+  transform:scale(0);animation:rippleAnim .55s ease-out;pointer-events:none}
+@keyframes rippleAnim{to{transform:scale(4);opacity:0}}
+</style></head><body class="theme-cyber">
+<div class="card" id="card">
+  <div class="scanline"></div>
   <div class="title"><span>Control</span><a href="/">&times;</a></div>
 
   <div class="tabs">
-    <button class="tab-btn active" data-tab="boost" onclick="switchTab('boost')">
+    <button class="tab-btn active" data-tab="boost" onclick="switchTab('boost',event)">
       <span class="ico">⚡</span>Boost</button>
-    <button class="tab-btn" data-tab="tweaks" onclick="switchTab('tweaks')">
+    <button class="tab-btn" data-tab="tweaks" onclick="switchTab('tweaks',event)">
       <span class="ico">🔧</span>Tweaks</button>
-    <button class="tab-btn" data-tab="scripts" onclick="switchTab('scripts')">
+    <button class="tab-btn" data-tab="scripts" onclick="switchTab('scripts',event)">
       <span class="ico">📜</span>Scripts</button>
-    <button class="tab-btn" data-tab="system" onclick="switchTab('system')">
+    <button class="tab-btn" data-tab="system" onclick="switchTab('system',event)">
       <span class="ico">⚙️</span>System</button>
   </div>
 
@@ -160,7 +220,7 @@ input:checked + .slider:before{transform:translateX(22px)}
     <div class="gamemode-card">
       <h3>BOOST MODE</h3>
       <div class="boost-status" id="boostStatus">OFF</div>
-      <p>Applies performance tweaks + High Performance power plan + pins them across reboots. Stays ON until you turn it off.</p>
+      <p>Applies performance tweaks + power plan + pins them across reboots.</p>
       <div class="gamemode-buttons">
         <button class="btn btn-boost" onclick="boostOn(this)">Enable Boost</button>
         <button class="btn btn-danger" onclick="boostOff(this)">Disable Boost</button>
@@ -171,19 +231,20 @@ input:checked + .slider:before{transform:translateX(22px)}
         <div class="t">Auto Restore Point</div>
         <div class="d">Create restore point before any change</div>
       </div>
-      <label class="switch"><input type="checkbox" id="autoRestore" onchange="setAutoRestore(this.checked)"><span class="slider"></span></label>
+      <label class="switch"><input type="checkbox" id="autoRestore"
+        onchange="setAutoRestore(this.checked)"><span class="slider"></span></label>
     </div>
   </div>
 
   <div class="tab-content" data-tab="tweaks">
-    <div id="list"><div class="loading">Loading...</div></div>
+    <div id="list"></div>
     <div class="pin-note">Tap <b>PIN</b> to keep a tweak applied across reboots.</div>
     <button class="btn btn-info btn-wide" onclick="manualRefresh()">Refresh States</button>
     <button class="btn btn-danger btn-wide" onclick="revertAll()">Revert All Tweaks</button>
   </div>
 
   <div class="tab-content" data-tab="scripts">
-    <div id="scripts"><div class="loading">Loading...</div></div>
+    <div id="scripts"></div>
   </div>
 
   <div class="tab-content" data-tab="system">
@@ -194,7 +255,8 @@ input:checked + .slider:before{transform:translateX(22px)}
       <button class="btn btn-info" onclick="power('sleep')">💤 Sleep</button>
       <button class="btn" onclick="power('lock')">🔒 Lock</button>
     </div>
-    <button class="btn btn-danger btn-wide" id="cancelPower" style="display:none" onclick="powerCancel()">CANCEL pending action</button>
+    <button class="btn btn-danger btn-wide" id="cancelPower" style="display:none"
+      onclick="powerCancel()">CANCEL pending action</button>
 
     <div class="section">Processes</div>
     <button class="btn btn-info btn-wide" onclick="loadProcesses(this)">Load Top Processes</button>
@@ -213,6 +275,7 @@ input:checked + .slider:before{transform:translateX(22px)}
     <div id="startup"></div>
   </div>
 </div>
+
 <div class="toast" id="toast"></div>
 
 <div class="modal" id="modal">
@@ -222,7 +285,8 @@ input:checked + .slider:before{transform:translateX(22px)}
     <p id="modalBody"></p>
     <div class="modal-buttons">
       <button class="btn" onclick="closeModal(false)">Cancel</button>
-      <button class="btn btn-danger" id="modalConfirm" onclick="closeModal(true)">Confirm</button>
+      <button class="btn btn-danger" id="modalConfirm"
+        onclick="closeModal(true)">Confirm</button>
     </div>
   </div>
 </div>
@@ -239,28 +303,60 @@ function esc(s){
 }
 function toast(m, ok){
   if(ok === undefined) ok = true;
-  var t = $('toast');
-  t.textContent = m;
-  t.classList.toggle('err', !ok);
-  t.classList.add('show');
+  var t = $('toast'); t.textContent = m;
+  t.classList.toggle('err', !ok); t.classList.add('show');
   setTimeout(function(){ t.classList.remove('show'); }, 2500);
 }
+
+/* ===== Ripple ===== */
+document.addEventListener('click', function(e){
+  var t = e.target;
+  while(t && t.tagName !== 'BUTTON') t = t.parentElement;
+  if(!t) return;
+  var rect = t.getBoundingClientRect();
+  var r = document.createElement('span');
+  r.className = 'ripple';
+  var size = Math.max(rect.width, rect.height);
+  r.style.width = r.style.height = size + 'px';
+  r.style.left = (e.clientX - rect.left - size/2) + 'px';
+  r.style.top = (e.clientY - rect.top - size/2) + 'px';
+  t.appendChild(r);
+  setTimeout(function(){ r.remove(); }, 600);
+});
+
+/* ===== Theme ===== */
+function setTheme(t){
+  document.body.className = 'theme-' + t;
+  try{ localStorage.setItem('hud_theme', t); }catch(e){}
+}
+(function restoreTheme(){
+  try{
+    var t = localStorage.getItem('hud_theme') || 'cyber';
+    if(t !== 'cyber') setTheme(t);
+  }catch(e){}
+})();
+
+/* ===== Tabs ===== */
 function switchTab(n){
   var btns = document.querySelectorAll('.tab-btn');
   var tabs = document.querySelectorAll('.tab-content');
   var i;
-  for(i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].dataset.tab === n);
-  for(i = 0; i < tabs.length; i++) tabs[i].classList.toggle('active', tabs[i].dataset.tab === n);
+  for(i = 0; i < btns.length; i++)
+    btns[i].classList.toggle('active', btns[i].dataset.tab === n);
+  for(i = 0; i < tabs.length; i++)
+    tabs[i].classList.toggle('active', tabs[i].dataset.tab === n);
 }
 
-/* ---------- Custom modal ---------- */
+/* ===== Modal ===== */
 var _modalResolve = null;
-function showModal(title, body, confirmText, danger){
-  if(confirmText === undefined) confirmText = 'Confirm';
+function showModal(title, body, confirmText, danger, icon){
+  if(!confirmText) confirmText = 'Confirm';
   if(danger === undefined) danger = true;
+  if(!icon) icon = danger ? '⚠️' : '✓';
   return new Promise(function(resolve){
     $('modalTitle').textContent = title;
     $('modalBody').textContent = body;
+    $('modalIcon').textContent = icon;
     var cbtn = $('modalConfirm');
     cbtn.textContent = confirmText;
     cbtn.className = 'btn ' + (danger ? 'btn-danger' : 'btn-boost');
@@ -273,7 +369,18 @@ function closeModal(ok){
   if(_modalResolve){ _modalResolve(ok); _modalResolve = null; }
 }
 
-/* ---------- Config ---------- */
+/* ===== Skeletons ===== */
+function showSkeletons(box, count){
+  box.innerHTML = '';
+  for(var i = 0; i < count; i++){
+    var s = document.createElement('div');
+    s.className = 'skeleton';
+    s.innerHTML = '<div class="sk-line"></div><div class="sk-circle"></div>';
+    box.appendChild(s);
+  }
+}
+
+/* ===== Config ===== */
 function loadConfig(){
   fetch('/api/config').then(function(r){ return r.json(); }).then(function(d){
     $('autoRestore').checked = !!d.auto_restore;
@@ -289,16 +396,19 @@ function setAutoRestore(on){
   }).catch(function(){ toast('Error', false); });
 }
 
-/* ---------- Boost ---------- */
+/* ===== Boost ===== */
 function loadBoost(){
   fetch('/api/boost').then(function(r){ return r.json(); }).then(function(d){
     var el = $('boostStatus');
     el.textContent = d.on ? 'ON' : 'OFF';
     el.className = d.on ? 'boost-status on' : 'boost-status';
+    $('card').classList.toggle('boost-active', !!d.on);
   }).catch(function(){});
 }
 function boostOn(btn){
-  showModal('Enable BOOST MODE?', 'Applies tweaks + power plan + pins them across reboots.', 'Enable', false).then(function(ok){
+  showModal('Enable BOOST MODE?',
+    'Applies tweaks + power plan + pins them across reboots.',
+    'Enable', false, '⚡').then(function(ok){
     if(!ok) return;
     btn.disabled = true; var orig = btn.textContent; btn.textContent = '...';
     fetch('/api/boost/on', {method:'POST',headers:{'X-Token':TOKEN}})
@@ -313,7 +423,8 @@ function boostOn(btn){
   });
 }
 function boostOff(btn){
-  showModal('Disable BOOST MODE?', 'Reverts all boost tweaks.', 'Disable', true).then(function(ok){
+  showModal('Disable BOOST MODE?', 'Reverts all boost tweaks.', 'Disable', true, '⏻')
+    .then(function(ok){
     if(!ok) return;
     btn.disabled = true; var orig = btn.textContent; btn.textContent = '...';
     fetch('/api/boost/off', {method:'POST',headers:{'X-Token':TOKEN}})
@@ -328,12 +439,13 @@ function boostOff(btn){
   });
 }
 
-/* ---------- Tweaks ---------- */
+/* ===== Tweaks ===== */
 var tweakPoll = null;
 function loadTweaks(){
+  var list = $('list');
+  if(!list.children.length) showSkeletons(list, 5);
   fetch('/api/tweaks').then(function(r){ return r.json(); }).then(function(tweaks){
-    var list = $('list');
-    if(list.querySelector('.loading')) list.innerHTML = '';
+    if(list.querySelector('.skeleton')) list.innerHTML = '';
     var allKnown = true;
     for(var key in tweaks){
       if(!tweaks.hasOwnProperty(key)) continue;
@@ -347,7 +459,8 @@ function loadTweaks(){
           (tw.known ? '' : ' <span class="unknown-dot"></span>') +
           '</div><div class="d">' + esc(tw.desc) +
           '</div></div><button class="pin-btn">PIN</button>' +
-          '<label class="switch"><input type="checkbox" data-key="' + esc(key) + '"><span class="slider"></span></label>';
+          '<label class="switch"><input type="checkbox" data-key="' +
+          esc(key) + '"><span class="slider"></span></label>';
         list.appendChild(div);
         (function(k, rowDiv){
           var cb = rowDiv.querySelector('input[type=checkbox]');
@@ -375,14 +488,14 @@ function loadTweaks(){
   });
 }
 function toggleSticky(key, pin){
-  var on = !pin.classList.contains('on');
-  pin.disabled = true;
+  var on = !pin.classList.contains('on'); pin.disabled = true;
   fetch('/api/tweaks/' + encodeURIComponent(key) + '/sticky', {
     method:'POST',
     headers:{'Content-Type':'application/json','X-Token':TOKEN},
     body: JSON.stringify({on: on})
   }).then(function(r){ return r.json(); }).then(function(d){
-    if(d.ok){ pin.classList.toggle('on', on); toast(on ? 'Pinned to logon' : 'Unpinned', true); }
+    if(d.ok){ pin.classList.toggle('on', on);
+      toast(on ? 'Pinned to logon' : 'Unpinned', true); }
     else toast(d.error || 'Failed', false);
   }).catch(function(){ toast('Error', false); })
   .then(function(){ pin.disabled = false; });
@@ -404,7 +517,9 @@ function manualRefresh(){
     }).catch(function(){ toast('Error', false); });
 }
 function revertAll(){
-  showModal('Revert ALL tweaks?', 'Every applied tweak will be reverted back to Windows defaults.', 'Revert All', true).then(function(ok){
+  showModal('Revert ALL tweaks?',
+    'Every applied tweak will be reverted back to Windows defaults.',
+    'Revert All', true, '⚠️').then(function(ok){
     if(!ok) return;
     fetch('/api/tweaks/revert-all', {method:'POST',headers:{'X-Token':TOKEN}})
       .then(function(){ toast('Reverting...', true);
@@ -413,10 +528,11 @@ function revertAll(){
   });
 }
 
-/* ---------- Scripts ---------- */
+/* ===== Scripts ===== */
 function loadScripts(){
+  var box = $('scripts');
+  showSkeletons(box, 4);
   fetch('/api/scripts').then(function(r){ return r.json(); }).then(function(scripts){
-    var box = $('scripts');
     box.innerHTML = '';
     for(var name in scripts){
       if(!scripts.hasOwnProperty(name)) continue;
@@ -431,11 +547,12 @@ function loadScripts(){
         (name, div.querySelector('button'));
     }
   }).catch(function(){
-    $('scripts').innerHTML = '<div class="loading" style="color:#ff5b5b">Failed</div>';
+    box.innerHTML = '<div class="loading" style="color:#ff5b5b">Failed</div>';
   });
 }
 function runScript(name, btn){
-  showModal('Run "' + name + '"?', 'This executes on your PC.', 'Run', false).then(function(ok){
+  showModal('Run "' + name + '"?', 'This executes on your PC.', 'Run', false, '▶')
+    .then(function(ok){
     if(!ok) return;
     btn.disabled = true; var orig = btn.textContent; btn.textContent = '...';
     fetch('/api/script/' + encodeURIComponent(name), {method:'POST',headers:{'X-Token':TOKEN}})
@@ -447,9 +564,12 @@ function runScript(name, btn){
   });
 }
 
-/* ---------- System ---------- */
+/* ===== System ===== */
 function power(action){
-  showModal('Confirm: ' + action.toUpperCase() + '?', 'Your PC will ' + action + '.', 'Confirm', action !== 'lock').then(function(ok){
+  var icons = {shutdown:'⏻', restart:'↻', sleep:'💤', lock:'🔒'};
+  showModal('Confirm: ' + action.toUpperCase() + '?',
+    'Your PC will ' + action + '.', 'Confirm',
+    action !== 'lock', icons[action] || '⚠️').then(function(ok){
     if(!ok) return;
     fetch('/api/power', {
       method:'POST',
@@ -468,7 +588,8 @@ function power(action){
 }
 function powerCancel(){
   fetch('/api/power/cancel', {method:'POST',headers:{'X-Token':TOKEN}})
-    .then(function(){ toast('Cancelled', true); $('cancelPower').style.display = 'none'; })
+    .then(function(){ toast('Cancelled', true);
+      $('cancelPower').style.display = 'none'; })
     .catch(function(){ toast('Error', false); });
 }
 function loadProcesses(btn){
@@ -478,10 +599,13 @@ function loadProcesses(btn){
     for(var i = 0; i < d.processes.length; i++){
       var p = d.processes[i];
       var cpuPct = Math.min(100, p.cpu || 0);
+      /* Heat map: green < 20%, amber < 50%, red > 50% */
+      var barColor = p.cpu >= 50 ? '#ff5b5b' : (p.cpu >= 20 ? '#f0c23b' : '#39d98a');
       var row = document.createElement('div');
       row.className = 'proc-row';
       row.innerHTML = '<span class="name">' + esc(p.name) + '</span>' +
-        '<div class="bar"><div class="bar-fill" style="width:' + cpuPct + '%"></div></div>' +
+        '<div class="bar"><div class="bar-fill" style="width:' + cpuPct +
+        '%;background:' + barColor + ';color:' + barColor + '"></div></div>' +
         '<span class="stats">' + p.cpu + '% · ' + p.mem + '%</span>' +
         '<button class="btn btn-danger" style="padding:6px 10px;font-size:.75rem">Kill</button>';
       box.appendChild(row);
@@ -493,7 +617,8 @@ function loadProcesses(btn){
   .then(function(){ btn.disabled = false; btn.textContent = orig; });
 }
 function killProc(pid, name){
-  showModal('Kill ' + name + '?', 'Process ID ' + pid, 'Kill', true).then(function(ok){
+  showModal('Kill ' + name + '?', 'Process ID ' + pid, 'Kill', true, '☠️')
+    .then(function(ok){
     if(!ok) return;
     fetch('/api/process/kill', {
       method:'POST',
@@ -513,7 +638,8 @@ function loadDisks(btn){
       var row = document.createElement('div');
       row.className = 'info-row';
       row.innerHTML = '<span class="k">' + esc(dk.mount) + '</span>' +
-        '<span class="v">' + dk.used + '/' + dk.total + ' GB (' + dk.percent + '%)</span>';
+        '<span class="v">' + dk.used + '/' + dk.total + ' GB (' +
+        dk.percent + '%)</span>';
       box.appendChild(row);
     }
   }).catch(function(){ toast('Error', false); })
@@ -525,13 +651,15 @@ function loadNetwork(btn){
     var box = $('network'); box.innerHTML = '';
     var h = document.createElement('div');
     h.className = 'info-row';
-    h.innerHTML = '<span class="k">Hostname</span><span class="v">' + esc(d.hostname) + '</span>';
+    h.innerHTML = '<span class="k">Hostname</span><span class="v">' +
+      esc(d.hostname) + '</span>';
     box.appendChild(h);
     for(var i = 0; i < d.ips.length; i++){
       var ip = d.ips[i];
       var row = document.createElement('div');
       row.className = 'info-row';
-      row.innerHTML = '<span class="k">' + esc(ip.iface) + '</span><span class="v">' + esc(ip.ip) + '</span>';
+      row.innerHTML = '<span class="k">' + esc(ip.iface) +
+        '</span><span class="v">' + esc(ip.ip) + '</span>';
       box.appendChild(row);
     }
   }).catch(function(){ toast('Error', false); })
@@ -542,7 +670,8 @@ function loadStartup(btn){
   fetch('/api/startup').then(function(r){ return r.json(); }).then(function(d){
     var box = $('startup'); box.innerHTML = '';
     if(d.error){
-      box.innerHTML = '<div class="loading" style="color:#ff5b5b">' + esc(d.error) + '</div>';
+      box.innerHTML = '<div class="loading" style="color:#ff5b5b">' +
+        esc(d.error) + '</div>';
     } else if(!d.items || d.items.length === 0){
       box.innerHTML = '<div class="loading">No startup items</div>';
     } else {
@@ -550,8 +679,8 @@ function loadStartup(btn){
         var it = d.items[i];
         var row = document.createElement('div');
         row.className = 'info-row';
-        row.innerHTML = '<span class="k">' + esc(it.Name) + '</span>' +
-          '<span class="v">' + esc(it.Location) + '</span>';
+        row.innerHTML = '<span class="k">' + esc(it.Name) +
+          '</span><span class="v">' + esc(it.Location) + '</span>';
         box.appendChild(row);
       }
     }
