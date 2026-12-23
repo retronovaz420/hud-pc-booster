@@ -1,4 +1,4 @@
-﻿"""Desktop overlay — tkinter gauges, click-through, transparent background."""
+﻿"""Desktop overlay — icon-gauges, compact FPS, click-through."""
 
 import ctypes
 import threading
@@ -38,50 +38,75 @@ def _rrect(x1, y1, x2, y2, r, **kw):
 
 def _build():
     global _gauges, _stat_ids
-    W = _S(340)
-    H = _S(175)
+    W = _S(390)
+    H = _S(195)
     _root.geometry(f"{W}x{H}+20+20")
     _canvas.config(width=W, height=H)
     _canvas.delete("all")
     _gauges = {}
     _stat_ids = {}
 
-    _rrect(2, 2, W-2, H-2, _S(20), fill=CARD)
-    _rrect(2, 2, W-2, H-2, _S(20), fill="", outline=LINE)
+    # Card
+    _rrect(2, 2, W-2, H-2, _S(18), fill=CARD)
+    _rrect(2, 2, W-2, H-2, _S(18), fill="", outline=LINE)
 
-    GY = _S(48)
-    GR = _S(24)
-    xs = [_S(60), _S(170), _S(280)]
+    # Header: dot + HUD + FPS pill
+    _canvas.create_oval(_S(16), _S(11), _S(24), _S(19), fill=GREEN, outline="")
+    _canvas.create_text(_S(30), _S(15), text="HUD", anchor="w",
+                        fill="#8fd0ff", font=("Segoe UI", _S(9), "bold"))
+    # FPS pill right side
+    fps_x = W - _S(20)
+    _canvas.create_text(fps_x, _S(15), text="⚡ 0 FPS", anchor="e",
+                        fill=GREEN, font=("Segoe UI", _S(11), "bold"))
 
-    def make_gauge(cx, cy, r, label):
+    # 3 icon-gauges
+    GY = _S(72)
+    GR = _S(28)
+    xs = [_S(70), _S(195), _S(320)]
+
+    def make_gauge(cx, cy, r, icon, label):
         _canvas.create_oval(cx-r, cy-r, cx+r, cy+r,
                              outline="#1a2431", width=max(2, _S(5)))
         arc = _canvas.create_arc(cx-r, cy-r, cx+r, cy+r,
                                   start=90, extent=-0.1, style="arc",
                                   outline=GREEN, width=max(2, _S(5)))
-        val = _canvas.create_text(cx, cy, text="--", fill=WHITE,
-                                   font=("Segoe UI", max(8, _S(11)), "bold"))
-        _canvas.create_text(cx, cy + r + _S(10), text=label, fill=DIM,
-                             font=("Segoe UI", max(7, _S(8)), "bold"))
+        # Icon in center
+        _canvas.create_text(cx, cy - _S(2), text=icon,
+                             fill=WHITE,
+                             font=("Segoe UI Emoji", _S(18)))
+        # Value below gauge
+        val = _canvas.create_text(cx, cy + r + _S(10), text="0%",
+                                   fill=WHITE,
+                                   font=("Segoe UI", _S(12), "bold"))
+        # Label below value
+        _canvas.create_text(cx, cy + r + _S(24), text=label, fill=DIM,
+                             font=("Segoe UI", _S(7), "bold"))
         return {"arc": arc, "val": val}
 
-    _gauges["cpu"] = make_gauge(xs[0], GY, GR, "CPU")
-    _gauges["gpu"] = make_gauge(xs[1], GY, GR, "GPU")
-    _gauges["ram"] = make_gauge(xs[2], GY, GR, "RAM")
+    _gauges["cpu"] = make_gauge(xs[0], GY, GR, "🧠", "CPU")
+    _gauges["gpu"] = make_gauge(xs[1], GY, GR, "🎮", "GPU")
+    _gauges["ram"] = make_gauge(xs[2], GY, GR, "💾", "RAM")
 
-    cols = [(_S(16), _S(160)), (_S(180), _S(324))]
-    rows_y = [_S(112), _S(146)]
-    items = [("vram", 0, 0), ("fps", 0, 1), ("ctemp", 1, 0), ("temp", 1, 1)]
-    labels = {"vram": "VRAM", "fps": "FPS", "ctemp": "CPU C", "temp": "GPU C"}
+    # Bottom stats row — 4 icon pairs
+    BY = _S(168)
+    stat_cols = [
+        ("🌡️", "ctemp_val", "0C", _S(50)),
+        ("🔥", "temp_val", "0C", _S(148)),
+        ("📊", "vram_val", "0MB", _S(246)),
+        ("⚡", "power_val", "0W", _S(340)),
+    ]
+    for icon, key, default, x in stat_cols:
+        _canvas.create_text(x, BY, text=icon, anchor="e",
+                             fill=DIM, font=("Segoe UI Emoji", _S(10)))
+        _stat_ids[key] = _canvas.create_text(x + _S(4), BY, text=default,
+                                              anchor="w", fill=GREEN,
+                                              font=("Consolas", _S(10), "bold"))
 
-    for key, row, col in items:
-        lx, vx = cols[col]
-        y = rows_y[row]
-        _canvas.create_text(lx, y, text=labels[key], anchor="w", fill=DIM,
-                             font=("Segoe UI", max(7, _S(8)), "bold"))
-        _stat_ids[key] = _canvas.create_text(vx, y, text="--", anchor="e",
-                                              fill=GREEN,
-                                              font=("Consolas", max(9, _S(10)), "bold"))
+    # FPS text id for update
+    _stat_ids["fps"] = _canvas.create_text(
+        fps_x, _S(15), text="⚡ 0 FPS", anchor="e",
+        fill=GREEN, font=("Segoe UI", _S(11), "bold")
+    )
 
 
 def _color_for(pct):
@@ -116,10 +141,13 @@ def _tick():
         _update_gauge(_gauges["cpu"], m["cpu"])
         _update_gauge(_gauges["gpu"], m["gpu"])
         _update_gauge(_gauges["ram"], m["ram"])
-        _canvas.itemconfig(_stat_ids["vram"], text=f"{m['vram']:.0f}MB")
-        _canvas.itemconfig(_stat_ids["fps"], text=f"{m['fps']}")
-        _canvas.itemconfig(_stat_ids["ctemp"], text=f"{m['ctemp']:.0f}C")
-        _canvas.itemconfig(_stat_ids["temp"], text=f"{m['temp']:.0f}C")
+
+        # Update stats
+        _canvas.itemconfig(_stat_ids["fps"], text=f"⚡ {m['fps']} FPS")
+        _canvas.itemconfig(_stat_ids["ctemp_val"], text=f"{m['ctemp']:.0f}C")
+        _canvas.itemconfig(_stat_ids["temp_val"], text=f"{m['temp']:.0f}C")
+        _canvas.itemconfig(_stat_ids["vram_val"], text=f"{m['vram']:.0f}MB")
+        _canvas.itemconfig(_stat_ids["power_val"], text=f"{m['gpu_power']:.0f}W")
     except Exception as e:
         log(f"[overlay] tick err: {e}")
 
@@ -150,7 +178,7 @@ def start(autoquit_ms=0):
         _root.overrideredirect(True)
         _root.attributes("-topmost", True)
         _root.attributes("-transparentcolor", KEY)
-        _root.attributes("-alpha", 0.86)
+        _root.attributes("-alpha", 0.88)
         _root.config(bg=KEY)
         _canvas = tk.Canvas(_root, bg=KEY, highlightthickness=0)
         _canvas.pack()

@@ -5,78 +5,107 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
-  background:radial-gradient(circle at 15% 10%,#182838 0%,#0a0e14 55%,#05070b 100%);
-  color:#e6f1ff;padding:12px}
-.card{width:100%;max-width:440px;margin:0 auto;
+  background:#05070b;color:#e6f1ff;padding:12px;position:relative;overflow-x:hidden;min-height:100vh}
+body::before,body::after{content:'';position:fixed;border-radius:50%;filter:blur(80px);
+  z-index:-1;opacity:.35;pointer-events:none}
+body::before{width:340px;height:340px;background:radial-gradient(circle,#39d98a,transparent 70%);
+  top:-100px;left:-100px;animation:orb1 22s ease-in-out infinite}
+body::after{width:340px;height:340px;background:radial-gradient(circle,#3aa0ff,transparent 70%);
+  bottom:-100px;right:-100px;animation:orb2 26s ease-in-out infinite}
+@keyframes orb1{0%,100%{transform:translate(0,0)}50%{transform:translate(120px,80px)}}
+@keyframes orb2{0%,100%{transform:translate(0,0)}50%{transform:translate(-120px,-80px)}}
+.card{width:100%;max-width:440px;margin:0 auto;position:relative;
   background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.02));
   border:1px solid rgba(255,255,255,.14);border-radius:30px;padding:20px 18px;
   backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);
-  box-shadow:0 24px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
-.header{display:flex;align-items:center;gap:10px;margin:0 0 18px 4px}
-.header .dot{width:9px;height:9px;border-radius:50%;background:#39d98a;
-  box-shadow:0 0 14px #39d98a;animation:pulse 1.6s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  box-shadow:0 0 60px rgba(57,217,138,.06),0 24px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
+.header{display:flex;align-items:center;gap:10px;margin:0 0 14px 4px}
+.live-dot{width:10px;height:10px;border-radius:50%;background:#39d98a;
+  box-shadow:0 0 0 0 rgba(57,217,138,.7);animation:livePulse 2s infinite}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(57,217,138,.7)}
+  70%{box-shadow:0 0 0 10px rgba(57,217,138,0)}100%{box-shadow:0 0 0 0 rgba(57,217,138,0)}}
+.live-dot.stale{background:#f0c23b;animation:none}
+.live-dot.dead{background:#ff5b5b;animation:none}
 .header .title{font-size:1rem;letter-spacing:.22em;text-transform:uppercase;
   color:#8fd0ff;font-weight:600}
 .header .link{margin-left:auto;color:#7b8ea3;text-decoration:none;
   font-size:.68rem;letter-spacing:.1em;font-weight:600}
-.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 12px}
-.gauge-box{text-align:center}
-.gauge-svg{width:100%;height:auto;display:block;overflow:visible}
-.gauge-bg{fill:none;stroke:rgba(255,255,255,.08);stroke-width:8}
-.gauge-arc{fill:none;stroke:#39d98a;stroke-width:8;stroke-linecap:round;
-  transition:stroke-dashoffset .6s ease,stroke .3s ease}
-.gauge-val{font-size:20px;font-weight:700;fill:#e6f1ff;text-anchor:middle;
-  font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.gauge-unit{font-size:9px;fill:#7b8ea3;text-anchor:middle;font-family:system-ui}
-.gauge-label{font-size:.7rem;color:#9db4c8;letter-spacing:.14em;
-  text-transform:uppercase;font-weight:700;margin-top:4px}
-.fps-box{margin:0 0 12px;padding:14px 18px;border-radius:20px;
-  background:linear-gradient(135deg,rgba(57,217,138,.12),rgba(57,217,138,.02));
-  border:1px solid rgba(57,217,138,.28);text-align:center}
-.fps-label{font-size:.7rem;color:#9db4c8;letter-spacing:.18em;
-  text-transform:uppercase;font-weight:700;margin-bottom:2px}
-.fps-val{font-size:3.2rem;font-weight:800;color:#39d98a;line-height:1;
-  font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-.spark-svg{width:100%;height:34px;display:block;margin-top:6px}
-.spark-line{fill:none;stroke:#39d98a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.temp-row{display:flex;gap:10px;margin:0 0 12px}
-.temp-item{flex:1;padding:11px 14px;border-radius:18px;
+
+/* Compact FPS strip */
+.fps-strip{display:flex;align-items:center;gap:10px;padding:10px 16px;margin:0 0 12px;
+  background:linear-gradient(135deg,rgba(57,217,138,.14),rgba(57,217,138,.02));
+  border:1px solid rgba(57,217,138,.32);border-radius:16px;position:relative;overflow:hidden}
+.fps-strip::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 10% 50%,rgba(57,217,138,.15),transparent 70%);
+  pointer-events:none}
+.fps-icon{font-size:1.3rem;position:relative}
+.fps-num{font-size:1.9rem;font-weight:800;color:#39d98a;line-height:1;
+  font-variant-numeric:tabular-nums;position:relative;
+  text-shadow:0 0 14px rgba(57,217,138,.4)}
+.fps-unit{font-size:.65rem;color:#7b8ea3;letter-spacing:.14em;font-weight:700;
+  text-transform:uppercase;position:relative}
+.fps-spark{flex:1;height:26px;display:block;position:relative;min-width:60px}
+.fps-spark-line{fill:none;stroke:#39d98a;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Hero icon-gauges */
+.hero-gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.hg{text-align:center;position:relative}
+.hg svg{width:100%;max-width:120px;height:auto;display:block;margin:0 auto}
+.hg-bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:5}
+.hg-arc{fill:none;stroke:#39d98a;stroke-width:5;stroke-linecap:round;
+  transition:stroke-dashoffset .6s ease,stroke .3s ease,filter .3s ease}
+.hg-icon{font-size:30px;transition:filter .4s ease,opacity .4s ease;
+  filter:drop-shadow(0 0 0 transparent)}
+.hg-icon.warm{filter:drop-shadow(0 0 8px rgba(240,194,59,.8))}
+.hg-icon.hot{filter:drop-shadow(0 0 10px rgba(255,91,91,.9))}
+.hg-val{font-size:1.15rem;font-weight:800;color:#e6f1ff;
+  font-variant-numeric:tabular-nums;margin-top:6px}
+.hg-label{font-size:.65rem;color:#9db4c8;letter-spacing:.16em;
+  text-transform:uppercase;font-weight:700;margin-top:2px}
+
+/* Temp tiles */
+.temps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.temp-tile{padding:11px 14px;border-radius:16px;
   background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
-.temp-label{font-size:.66rem;color:#7b8ea3;letter-spacing:.15em;
-  text-transform:uppercase;font-weight:700;margin-bottom:3px}
-.temp-val{font-size:1.4rem;font-weight:700;color:#e6f1ff;
-  font-variant-numeric:tabular-nums}
-.temp-val .unit{font-size:.75rem;color:#7b8ea3;margin-left:2px;font-weight:500}
-.temp-bar{margin-top:6px;height:3px;border-radius:2px;
-  background:rgba(255,255,255,.08);overflow:hidden}
-.temp-fill{height:100%;width:0%;border-radius:2px;background:#39d98a;
-  transition:width .4s ease,background .3s}
-.spark-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
-.spark-box{padding:9px 11px;border-radius:14px;
-  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
-.spark-box .lbl{font-size:.62rem;color:#7b8ea3;letter-spacing:.15em;
-  text-transform:uppercase;font-weight:700;margin-bottom:3px}
-.spark-svg-sm{width:100%;height:24px;display:block}
-.spark-line-sm{fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 12px}
-.info-item{padding:10px 14px;border-radius:14px;
-  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
-.info-k{font-size:.62rem;color:#7b8ea3;letter-spacing:.15em;
-  text-transform:uppercase;font-weight:700;margin-bottom:2px}
-.info-v{font-size:1rem;font-weight:700;color:#e6f1ff;
-  font-variant-numeric:tabular-nums}
-.info-v .unit{font-size:.7rem;color:#7b8ea3;margin-left:2px;font-weight:500}
-.info-v .sub{font-size:.65rem;color:#7b8ea3;margin-left:3px;font-weight:500}
-.health-row{display:flex;justify-content:space-between;align-items:center;
-  padding:13px 18px;margin:0 0 10px;border-radius:18px;
-  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
-.health-k{font-size:.72rem;color:#9db4c8;letter-spacing:.14em;
+.tt-header{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.tt-icon{font-size:1rem}
+.tt-label{font-size:.62rem;color:#7b8ea3;letter-spacing:.15em;
   text-transform:uppercase;font-weight:700}
-.health-v{font-size:1.4rem;font-weight:800;color:#39d98a;
+.tt-val{font-size:1.35rem;font-weight:800;color:#e6f1ff;
   font-variant-numeric:tabular-nums}
-.health-v.warn{color:#f0c23b}
-.health-v.bad{color:#ff5b5b}
+.tt-val .unit{font-size:.75rem;color:#7b8ea3;margin-left:2px;font-weight:500}
+.tt-bar{margin-top:8px;height:4px;border-radius:2px;
+  background:rgba(255,255,255,.08);overflow:hidden}
+.tt-fill{height:100%;width:0%;border-radius:2px;background:#39d98a;
+  transition:width .5s ease,background .3s}
+
+/* Detail grid 3x2 */
+.details{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
+.detail{padding:10px 6px;border-radius:14px;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.07);text-align:center;
+  transition:border-color .3s}
+.detail:hover{border-color:rgba(57,217,138,.3)}
+.d-icon{font-size:1.15rem;margin-bottom:3px}
+.d-val{font-size:.88rem;font-weight:800;color:#e6f1ff;
+  font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d-val .unit{font-size:.6rem;color:#7b8ea3;margin-left:2px;font-weight:500}
+.d-label{font-size:.55rem;color:#7b8ea3;letter-spacing:.15em;
+  text-transform:uppercase;font-weight:700;margin-top:3px}
+
+/* Info strip */
+.info-strip{display:flex;gap:8px;padding:12px 16px;margin:0 0 12px;
+  border-radius:16px;background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.07);align-items:center}
+.ist{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.ist-icon{font-size:1.05rem}
+.ist-val{font-size:.88rem;font-weight:800;color:#e6f1ff;
+  font-variant-numeric:tabular-nums}
+.ist-val.health-good{color:#39d98a}
+.ist-val.health-warn{color:#f0c23b}
+.ist-val.health-bad{color:#ff5b5b}
+.ist-divider{width:1px;height:30px;background:rgba(255,255,255,.08)}
+
+/* Toggle + sizes */
 .toggle-row{display:flex;align-items:center;justify-content:space-between;
   padding:13px 18px;margin:0 0 10px;border-radius:18px;
   background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
@@ -88,138 +117,139 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-seri
   background:#333;border-radius:28px;transition:.3s}
 .slider:before{position:absolute;content:"";height:22px;width:22px;
   left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
-input:checked + .slider{background:#39d98a}
+input:checked + .slider{background:#39d98a;box-shadow:0 0 12px rgba(57,217,138,.4)}
 input:checked + .slider:before{transform:translateX(24px)}
 .sizes{display:flex;gap:8px;margin-top:8px}
 .sizes button{flex:1;background:rgba(255,255,255,.08);
   border:1px solid rgba(255,255,255,.15);color:#e6f1ff;
-  padding:12px 0;border-radius:14px;font-weight:700;cursor:pointer;font-size:1rem}
+  padding:12px 0;border-radius:14px;font-weight:700;cursor:pointer;font-size:1rem;
+  transition:all .2s}
 .sizes button:active{background:rgba(255,255,255,.2)}
-.sizes button.on{background:rgba(57,217,138,.25);border-color:#39d98a}
+.sizes button.on{background:rgba(57,217,138,.25);border-color:#39d98a;
+  box-shadow:0 0 12px rgba(57,217,138,.25)}
 </style></head><body>
 <div class="card">
   <div class="header">
-    <span class="dot"></span>
+    <span class="live-dot" id="liveDot"></span>
     <span class="title">Live HUD</span>
     <a href="/debloat" class="link">CONTROL -></a>
   </div>
 
-  <div class="gauges">
-    <div class="gauge-box">
-      <svg class="gauge-svg" viewBox="0 0 100 100">
-        <circle class="gauge-bg" cx="50" cy="50" r="42"/>
-        <circle class="gauge-arc" id="cpuArc" cx="50" cy="50" r="42"
-                stroke-dasharray="263.9" stroke-dashoffset="263.9"
-                transform="rotate(-90 50 50)"/>
-        <text class="gauge-val" x="50" y="52" id="cpuVal">0</text>
-        <text class="gauge-unit" x="50" y="68">%</text>
-      </svg>
-      <div class="gauge-label">CPU</div>
-    </div>
-    <div class="gauge-box">
-      <svg class="gauge-svg" viewBox="0 0 100 100">
-        <circle class="gauge-bg" cx="50" cy="50" r="42"/>
-        <circle class="gauge-arc" id="gpuArc" cx="50" cy="50" r="42"
-                stroke-dasharray="263.9" stroke-dashoffset="263.9"
-                transform="rotate(-90 50 50)"/>
-        <text class="gauge-val" x="50" y="52" id="gpuVal">0</text>
-        <text class="gauge-unit" x="50" y="68">%</text>
-      </svg>
-      <div class="gauge-label">GPU</div>
-    </div>
-    <div class="gauge-box">
-      <svg class="gauge-svg" viewBox="0 0 100 100">
-        <circle class="gauge-bg" cx="50" cy="50" r="42"/>
-        <circle class="gauge-arc" id="ramArc" cx="50" cy="50" r="42"
-                stroke-dasharray="263.9" stroke-dashoffset="263.9"
-                transform="rotate(-90 50 50)"/>
-        <text class="gauge-val" x="50" y="52" id="ramVal">0</text>
-        <text class="gauge-unit" x="50" y="68">%</text>
-      </svg>
-      <div class="gauge-label">RAM</div>
-    </div>
-  </div>
-
-  <div class="fps-box">
-    <div class="fps-label">FPS</div>
-    <div class="fps-val" id="fpsVal">0</div>
-    <svg class="spark-svg" viewBox="0 0 300 34" preserveAspectRatio="none">
-      <polyline class="spark-line" id="fpsSpark" points=""/>
+  <div class="fps-strip">
+    <span class="fps-icon">⚡</span>
+    <span class="fps-num" id="fpsVal">0</span>
+    <span class="fps-unit">FPS</span>
+    <svg class="fps-spark" viewBox="0 0 200 26" preserveAspectRatio="none">
+      <polyline class="fps-spark-line" id="fpsSpark" points=""/>
     </svg>
   </div>
 
-  <div class="temp-row">
-    <div class="temp-item">
-      <div class="temp-label">CPU TEMP</div>
-      <div class="temp-val"><span id="ctempVal">0</span><span class="unit">C</span></div>
-      <div class="temp-bar"><div class="temp-fill" id="ctempBar"></div></div>
+  <div class="hero-gauges">
+    <div class="hg">
+      <svg viewBox="0 0 100 100">
+        <circle class="hg-bg" cx="50" cy="50" r="42"/>
+        <circle class="hg-arc" id="cpuArc" cx="50" cy="50" r="42"
+                stroke-dasharray="263.9" stroke-dashoffset="263.9"
+                transform="rotate(-90 50 50)"/>
+        <text class="hg-icon" id="cpuIcon" x="50" y="58" text-anchor="middle"
+              font-size="30">🧠</text>
+      </svg>
+      <div class="hg-val" id="cpuVal">0%</div>
+      <div class="hg-label">CPU</div>
     </div>
-    <div class="temp-item">
-      <div class="temp-label">GPU TEMP</div>
-      <div class="temp-val"><span id="gtempVal">0</span><span class="unit">C</span></div>
-      <div class="temp-bar"><div class="temp-fill" id="gtempBar"></div></div>
+    <div class="hg">
+      <svg viewBox="0 0 100 100">
+        <circle class="hg-bg" cx="50" cy="50" r="42"/>
+        <circle class="hg-arc" id="gpuArc" cx="50" cy="50" r="42"
+                stroke-dasharray="263.9" stroke-dashoffset="263.9"
+                transform="rotate(-90 50 50)"/>
+        <text class="hg-icon" id="gpuIcon" x="50" y="58" text-anchor="middle"
+              font-size="30">🎮</text>
+      </svg>
+      <div class="hg-val" id="gpuVal">0%</div>
+      <div class="hg-label">GPU</div>
+    </div>
+    <div class="hg">
+      <svg viewBox="0 0 100 100">
+        <circle class="hg-bg" cx="50" cy="50" r="42"/>
+        <circle class="hg-arc" id="ramArc" cx="50" cy="50" r="42"
+                stroke-dasharray="263.9" stroke-dashoffset="263.9"
+                transform="rotate(-90 50 50)"/>
+        <text class="hg-icon" id="ramIcon" x="50" y="58" text-anchor="middle"
+              font-size="30">💾</text>
+      </svg>
+      <div class="hg-val" id="ramVal">0%</div>
+      <div class="hg-label">RAM</div>
     </div>
   </div>
 
-  <div class="spark-row">
-    <div class="spark-box">
-      <div class="lbl">CPU</div>
-      <svg class="spark-svg-sm" viewBox="0 0 100 24" preserveAspectRatio="none">
-        <polyline class="spark-line-sm" id="cpuSpark" stroke="#39d98a" points=""/>
-      </svg>
+  <div class="temps">
+    <div class="temp-tile">
+      <div class="tt-header">
+        <span class="tt-icon">🌡️</span>
+        <span class="tt-label">CPU TEMP</span>
+      </div>
+      <div class="tt-val"><span id="ctempVal">0</span><span class="unit">°C</span></div>
+      <div class="tt-bar"><div class="tt-fill" id="ctempBar"></div></div>
     </div>
-    <div class="spark-box">
-      <div class="lbl">GPU</div>
-      <svg class="spark-svg-sm" viewBox="0 0 100 24" preserveAspectRatio="none">
-        <polyline class="spark-line-sm" id="gpuSpark" stroke="#3aa0ff" points=""/>
-      </svg>
-    </div>
-    <div class="spark-box">
-      <div class="lbl">RAM</div>
-      <svg class="spark-svg-sm" viewBox="0 0 100 24" preserveAspectRatio="none">
-        <polyline class="spark-line-sm" id="ramSpark" stroke="#8fd0ff" points=""/>
-      </svg>
+    <div class="temp-tile">
+      <div class="tt-header">
+        <span class="tt-icon">🔥</span>
+        <span class="tt-label">GPU TEMP</span>
+      </div>
+      <div class="tt-val"><span id="gtempVal">0</span><span class="unit">°C</span></div>
+      <div class="tt-bar"><div class="tt-fill" id="gtempBar"></div></div>
     </div>
   </div>
 
-  <div class="info-grid">
-    <div class="info-item">
-      <div class="info-k">VRAM</div>
-      <div class="info-v"><span id="vramVal">0</span><span class="unit">MB</span></div>
+  <div class="details">
+    <div class="detail">
+      <div class="d-icon">📊</div>
+      <div class="d-val"><span id="vramVal">0</span><span class="unit">MB</span></div>
+      <div class="d-label">VRAM</div>
     </div>
-    <div class="info-item">
-      <div class="info-k">FAN</div>
-      <div class="info-v"><span id="fanVal">--</span><span class="unit">RPM</span><span class="sub" id="fanPct"></span></div>
+    <div class="detail">
+      <div class="d-icon">🌀</div>
+      <div class="d-val"><span id="fanVal">--</span><span class="unit">RPM</span></div>
+      <div class="d-label">FAN</div>
     </div>
-    <div class="info-item">
-      <div class="info-k">GPU CLOCK</div>
-      <div class="info-v"><span id="clockVal">0</span><span class="unit">MHz</span></div>
+    <div class="detail">
+      <div class="d-icon">⏱️</div>
+      <div class="d-val"><span id="clockVal">0</span><span class="unit">MHz</span></div>
+      <div class="d-label">CLOCK</div>
     </div>
-    <div class="info-item">
-      <div class="info-k">GPU POWER</div>
-      <div class="info-v"><span id="powerVal">0</span><span class="unit">W</span></div>
+    <div class="detail">
+      <div class="d-icon">⚡</div>
+      <div class="d-val"><span id="powerVal">0</span><span class="unit">W</span></div>
+      <div class="d-label">POWER</div>
     </div>
-    <div class="info-item">
-      <div class="info-k">NET DOWN/UP</div>
-      <div class="info-v"><span id="netVal">0/0</span><span class="unit">KB/s</span></div>
+    <div class="detail">
+      <div class="d-icon">🌐</div>
+      <div class="d-val"><span id="netVal">0/0</span></div>
+      <div class="d-label">NET KB/s</div>
     </div>
-    <div class="info-item">
-      <div class="info-k">DISK R/W</div>
-      <div class="info-v"><span id="diskVal">0/0</span><span class="unit">MB/s</span></div>
-    </div>
-    <div class="info-item" id="batItem" style="display:none">
-      <div class="info-k">BATTERY</div>
-      <div class="info-v"><span id="batVal">--</span><span class="unit">%</span></div>
-    </div>
-    <div class="info-item">
-      <div class="info-k">UPTIME</div>
-      <div class="info-v" id="uptimeVal">--</div>
+    <div class="detail">
+      <div class="d-icon">💽</div>
+      <div class="d-val"><span id="diskVal">0/0</span></div>
+      <div class="d-label">DISK MB/s</div>
     </div>
   </div>
 
-  <div class="health-row">
-    <span class="health-k">System Health</span>
-    <span class="health-v" id="healthVal">100</span>
+  <div class="info-strip">
+    <div class="ist">
+      <span class="ist-icon">⏳</span>
+      <span class="ist-val" id="uptimeVal">--</span>
+    </div>
+    <div class="ist-divider"></div>
+    <div class="ist">
+      <span class="ist-icon">❤️</span>
+      <span class="ist-val health-good" id="healthVal">100</span>
+    </div>
+    <div class="ist-divider" id="batDiv" style="display:none"></div>
+    <div class="ist" id="batItem" style="display:none">
+      <span class="ist-icon">🔋</span>
+      <span class="ist-val" id="batVal">--</span>
+    </div>
   </div>
 
   <div class="toggle-row">
@@ -240,6 +270,7 @@ input:checked + .slider:before{transform:translateX(24px)}
 var $ = function(id){ return document.getElementById(id); };
 var R = 42;
 var CIRC = 2 * Math.PI * R;
+var lastUpdate = 0;
 
 function colorFor(p){
   if(p >= 85) return '#ff5b5b';
@@ -255,15 +286,19 @@ function setGauge(id, pct){
   pct = Math.max(0, Math.min(100, pct));
   var arc = $(id + 'Arc');
   arc.style.strokeDashoffset = CIRC * (1 - pct / 100);
-  arc.style.stroke = colorFor(pct);
-  $(id + 'Val').textContent = pct.toFixed(0);
+  var c = colorFor(pct);
+  arc.style.stroke = c;
+  arc.style.filter = pct >= 60 ? 'drop-shadow(0 0 6px ' + c + ')' : '';
+  var icon = $(id + 'Icon');
+  if(icon){
+    icon.classList.toggle('hot', pct >= 85);
+    icon.classList.toggle('warm', pct >= 60 && pct < 85);
+  }
+  $(id + 'Val').textContent = pct.toFixed(0) + '%';
 }
 function spark(id, data, w, h){
   var el = $(id);
-  if(!data || data.length === 0){
-    el.setAttribute('points', '');
-    return;
-  }
+  if(!data || data.length === 0){ el.setAttribute('points', ''); return; }
   var n = data.length;
   var m = Math.max(1, Math.max.apply(null, data));
   var pts = [];
@@ -282,12 +317,19 @@ function fmtUptime(s){
   if(h > 0) return h + 'h ' + m + 'm';
   return m + 'm';
 }
+function updateLiveDot(){
+  var el = $('liveDot');
+  var age = Date.now() - lastUpdate;
+  el.className = 'live-dot' + (age > 5000 ? ' dead' : (age > 2000 ? ' stale' : ''));
+}
 async function tick(){
   try{
     var mr = await fetch('/api/metrics');
     var hr = await fetch('/api/history');
     var m = await mr.json();
     var h = await hr.json();
+    lastUpdate = Date.now();
+    updateLiveDot();
 
     setGauge('cpu', m.cpu);
     setGauge('gpu', m.gpu);
@@ -304,30 +346,28 @@ async function tick(){
 
     $('vramVal').textContent = m.vram.toFixed(0);
     $('fanVal').textContent = m.fan >= 0 ? m.fan : '--';
-    $('fanPct').textContent = m.fan_pct >= 0 ? '(' + m.fan_pct + '%)' : '';
     $('clockVal').textContent = m.gpu_clock ? m.gpu_clock.toFixed(0) : '0';
     $('powerVal').textContent = m.gpu_power ? m.gpu_power.toFixed(0) : '0';
     $('netVal').textContent = m.net_down.toFixed(0) + '/' + m.net_up.toFixed(0);
     $('diskVal').textContent = m.disk_r.toFixed(1) + '/' + m.disk_w.toFixed(1);
 
     if(m.battery >= 0){
-      $('batVal').textContent = m.battery;
+      $('batVal').textContent = m.battery + '%';
       $('batItem').style.display = '';
+      $('batDiv').style.display = '';
     } else {
       $('batItem').style.display = 'none';
+      $('batDiv').style.display = 'none';
     }
     $('uptimeVal').textContent = fmtUptime(m.uptime);
 
     var hv = $('healthVal');
     hv.textContent = m.health;
-    hv.className = 'health-v' + (m.health < 60 ? ' bad' : (m.health < 80 ? ' warn' : ''));
+    hv.className = 'ist-val' + (m.health < 60 ? ' health-bad' : (m.health < 80 ? ' health-warn' : ' health-good'));
 
     $('overlayToggle').checked = m.overlay;
 
-    spark('cpuSpark', h.cpu, 100, 24);
-    spark('gpuSpark', h.gpu, 100, 24);
-    spark('ramSpark', h.ram, 100, 24);
-    spark('fpsSpark', h.fps, 300, 34);
+    spark('fpsSpark', h.fps, 200, 26);
   } catch(e){}
 }
 async function setSize(s){
@@ -340,11 +380,10 @@ async function setSize(s){
   } catch(e){}
 }
 async function toggleOverlay(on){
-  try{
-    await fetch('/api/overlay?show=' + (on ? 1 : 0));
-  } catch(e){}
+  try{ await fetch('/api/overlay?show=' + (on ? 1 : 0)); } catch(e){}
 }
 $('sM').classList.add('on');
 tick();
 setInterval(tick, 1000);
+setInterval(updateLiveDot, 1000);
 </script></body></html>

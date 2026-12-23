@@ -5,94 +5,155 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
-  background:radial-gradient(circle at 15% 10%,#182838 0%,#0a0e14 55%,#05070b 100%);
-  color:#e6f1ff;padding:16px}
-.card{width:100%;max-width:430px;margin:0 auto 16px;
+  background:#05070b;color:#e6f1ff;padding:16px;position:relative;overflow-x:hidden}
+body::before,body::after{content:'';position:fixed;border-radius:50%;filter:blur(80px);
+  z-index:-1;opacity:.35;pointer-events:none}
+body::before{width:340px;height:340px;background:radial-gradient(circle,#39d98a,transparent 70%);
+  top:-100px;left:-100px;animation:orb1 22s ease-in-out infinite}
+body::after{width:340px;height:340px;background:radial-gradient(circle,#3aa0ff,transparent 70%);
+  bottom:-100px;right:-100px;animation:orb2 26s ease-in-out infinite}
+@keyframes orb1{0%,100%{transform:translate(0,0)}50%{transform:translate(120px,80px)}}
+@keyframes orb2{0%,100%{transform:translate(0,0)}50%{transform:translate(-120px,-80px)}}
+.card{width:100%;max-width:430px;margin:0 auto 16px;position:relative;
   background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.02));
   border:1px solid rgba(255,255,255,.14);border-radius:30px;padding:22px 20px;
   backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);
-  box-shadow:0 24px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
+  box-shadow:0 0 60px rgba(57,217,138,.06),0 24px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
 .title{display:flex;align-items:center;gap:10px;font-size:1rem;letter-spacing:.22em;
   text-transform:uppercase;color:#8fd0ff;margin:0 0 16px 4px;font-weight:600}
 .title a{color:#7b8ea3;text-decoration:none;margin-left:auto;font-size:1.4rem;line-height:1}
 .tabs{display:flex;gap:6px;margin:0 0 16px 0}
-.tab-btn{flex:1;padding:10px 4px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
-  color:#9db4c8;border-radius:12px;font-weight:700;font-size:.8rem;cursor:pointer;letter-spacing:.05em}
-.tab-btn.active{background:rgba(57,217,138,.2);color:#39d98a;border-color:#39d98a}
+.tab-btn{flex:1;padding:11px 4px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.08);color:#9db4c8;border-radius:12px;
+  font-weight:700;font-size:.78rem;cursor:pointer;letter-spacing:.04em;
+  transition:all .2s}
+.tab-btn:hover{border-color:rgba(57,217,138,.35);color:#e6f1ff}
+.tab-btn.active{background:rgba(57,217,138,.2);color:#39d98a;border-color:#39d98a;
+  box-shadow:0 0 12px rgba(57,217,138,.2)}
+.tab-btn .ico{font-size:1rem;display:block;margin-bottom:2px}
 .tab-content{display:none}
-.tab-content.active{display:block}
+.tab-content.active{display:block;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .section{font-size:.75rem;color:#7b8ea3;letter-spacing:.18em;text-transform:uppercase;
   font-weight:700;margin:18px 6px 8px}
 .tweak{display:flex;align-items:center;gap:10px;padding:13px 16px;margin:7px 0;
-  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:18px}
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:18px;
+  transition:border-color .2s}
+.tweak:hover{border-color:rgba(255,255,255,.15)}
 .tweak .info{flex:1;min-width:0}
 .tweak .t{font-size:.92rem;font-weight:600;color:#e6f1ff}
 .tweak .d{font-size:.74rem;color:#7b8ea3;margin-top:3px;line-height:1.3}
 .tweak input:disabled + .slider{opacity:.5;cursor:wait}
 .switch{position:relative;display:inline-block;width:48px;height:26px;flex-shrink:0}
 .switch input{opacity:0;width:0;height:0}
-.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#333;border-radius:26px;transition:.3s}
-.slider:before{position:absolute;content:"";height:20px;width:20px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
-input:checked + .slider{background:#39d98a}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;
+  background:#333;border-radius:26px;transition:.3s}
+.slider:before{position:absolute;content:"";height:20px;width:20px;
+  left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+input:checked + .slider{background:#39d98a;box-shadow:0 0 10px rgba(57,217,138,.4)}
 input:checked + .slider:before{transform:translateX(22px)}
 .pin-btn{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);
-  color:#7b8ea3;padding:7px 10px;border-radius:10px;font-size:.7rem;font-weight:700;cursor:pointer;
-  flex-shrink:0;letter-spacing:.05em}
-.pin-btn.on{background:rgba(57,217,138,.2);border-color:#39d98a;color:#39d98a}
+  color:#7b8ea3;padding:7px 10px;border-radius:10px;font-size:.7rem;font-weight:700;
+  cursor:pointer;flex-shrink:0;letter-spacing:.05em;transition:all .2s}
+.pin-btn.on{background:rgba(57,217,138,.2);border-color:#39d98a;color:#39d98a;
+  box-shadow:0 0 10px rgba(57,217,138,.2)}
 .pin-btn:active{background:rgba(255,255,255,.15)}
 .btn{background:rgba(57,217,138,.2);border:1px solid rgba(57,217,138,.4);
-  color:#39d98a;padding:9px 16px;border-radius:12px;font-weight:700;cursor:pointer;font-size:.88rem}
-.btn:active{background:rgba(57,217,138,.4)}
+  color:#39d98a;padding:9px 16px;border-radius:12px;font-weight:700;cursor:pointer;
+  font-size:.88rem;transition:all .2s}
+.btn:hover{background:rgba(57,217,138,.32)}
+.btn:active{background:rgba(57,217,138,.45)}
 .btn:disabled{opacity:.5;cursor:wait}
 .btn-wide{width:100%;padding:12px;margin:6px 0;font-size:.95rem}
 .btn-danger{background:rgba(255,92,92,.15);border-color:rgba(255,92,92,.4);color:#ff5b5b}
+.btn-danger:hover{background:rgba(255,92,92,.28)}
 .btn-info{background:rgba(143,208,255,.12);border-color:rgba(143,208,255,.3);color:#8fd0ff}
+.btn-info:hover{background:rgba(143,208,255,.22)}
 .btn-warn{background:rgba(240,194,59,.15);border-color:rgba(240,194,59,.4);color:#f0c23b}
+.btn-warn:hover{background:rgba(240,194,59,.25)}
 .btn-boost{background:linear-gradient(135deg,rgba(57,217,138,.35),rgba(57,217,138,.15));
   border:2px solid #39d98a;color:#39d98a;font-size:1rem;padding:14px;
   letter-spacing:.05em;text-transform:uppercase;font-weight:800}
+.btn-boost:hover{background:linear-gradient(135deg,rgba(57,217,138,.5),rgba(57,217,138,.25));
+  box-shadow:0 0 20px rgba(57,217,138,.3)}
 .gamemode-card{background:linear-gradient(135deg,rgba(57,217,138,.15),rgba(57,217,138,.02));
-  border:1px solid rgba(57,217,138,.35);border-radius:20px;padding:18px;margin:8px 0;text-align:center}
-.gamemode-card h3{margin:0 0 8px;color:#39d98a;font-size:1.1rem;letter-spacing:.15em}
-.gamemode-card p{margin:0 0 12px;font-size:.82rem;color:#9db4c8;line-height:1.5}
+  border:1px solid rgba(57,217,138,.35);border-radius:20px;padding:18px;margin:8px 0;
+  text-align:center;position:relative;overflow:hidden}
+.gamemode-card::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 0%,rgba(57,217,138,.15),transparent 70%);
+  pointer-events:none}
+.gamemode-card h3{margin:0 0 8px;color:#39d98a;font-size:1.1rem;letter-spacing:.15em;position:relative}
+.gamemode-card p{margin:0 0 12px;font-size:.82rem;color:#9db4c8;line-height:1.5;position:relative}
 .boost-status{font-size:1.6rem;font-weight:800;color:#7b8ea3;
   letter-spacing:.15em;margin:0 0 14px;text-align:center;
-  font-variant-numeric:tabular-nums;transition:all .3s}
+  font-variant-numeric:tabular-nums;transition:all .3s;position:relative}
 .boost-status.on{color:#39d98a;text-shadow:0 0 20px rgba(57,217,138,.6)}
-.gamemode-buttons{display:flex;gap:8px}
+.gamemode-buttons{display:flex;gap:8px;position:relative}
 .gamemode-buttons .btn{flex:1;padding:12px}
 .power-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .power-grid .btn{padding:14px 8px;font-size:.9rem}
 .loading{text-align:center;padding:30px;color:#7b8ea3;font-size:.9rem}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);
   padding:12px 22px;background:#1e2a38;border:1px solid #39d98a;border-radius:14px;
-  color:#39d98a;font-size:.9rem;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10;max-width:80%}
-.toast.show{opacity:1}
+  color:#39d98a;font-size:.9rem;transition:transform .3s ease,opacity .3s ease;
+  opacity:0;pointer-events:none;z-index:10;max-width:80%;
+  box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 .toast.err{border-color:#ff5b5b;color:#ff5b5b}
 .auto-row{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;
-  margin:8px 0;background:rgba(143,208,255,.08);border:1px solid rgba(143,208,255,.2);border-radius:20px}
+  margin:8px 0;background:rgba(143,208,255,.08);border:1px solid rgba(143,208,255,.2);
+  border-radius:20px}
 .auto-row .t{font-size:.92rem;font-weight:600}
 .auto-row .d{font-size:.74rem;color:#7b8ea3;margin-top:3px}
-.unknown-dot{width:8px;height:8px;border-radius:50%;background:#555;display:inline-block;margin-left:6px;vertical-align:middle}
+.unknown-dot{width:8px;height:8px;border-radius:50%;background:#555;
+  display:inline-block;margin-left:6px;vertical-align:middle;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
 .proc-row{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:6px 0;
-  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:14px;font-size:.85rem}
-.proc-row .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.proc-row .stats{color:#7b8ea3;font-size:.75rem;min-width:80px;text-align:right}
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
+  border-radius:14px;font-size:.85rem}
+.proc-row .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;font-weight:600}
+.proc-row .bar{width:60px;height:6px;background:rgba(255,255,255,.08);
+  border-radius:3px;overflow:hidden;flex-shrink:0}
+.proc-row .bar-fill{height:100%;background:linear-gradient(90deg,#39d98a,#3aa0ff);
+  border-radius:3px;transition:width .3s}
+.proc-row .stats{color:#7b8ea3;font-size:.75rem;min-width:70px;text-align:right}
 .info-row{padding:10px 14px;margin:6px 0;background:rgba(255,255,255,.04);
   border:1px solid rgba(255,255,255,.07);border-radius:14px;font-size:.85rem;
   display:flex;justify-content:space-between;gap:10px}
 .info-row .k{color:#9db4c8}
 .info-row .v{color:#e6f1ff;font-weight:600;text-align:right;word-break:break-all;font-size:.8rem}
 .pin-note{font-size:.7rem;color:#7b8ea3;margin:10px 6px 0;line-height:1.4}
+
+/* Custom modal */
+.modal{display:none;position:fixed;inset:0;z-index:100;
+  background:rgba(0,0,0,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.modal-content{max-width:340px;width:100%;
+  background:linear-gradient(145deg,rgba(30,42,56,.98),rgba(15,25,35,.98));
+  border:1px solid rgba(255,255,255,.15);border-radius:24px;
+  padding:24px 22px;text-align:center;animation:modalIn .25s ease;
+  box-shadow:0 24px 70px rgba(0,0,0,.8)}
+@keyframes modalIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.modal-icon{font-size:2.8rem;margin-bottom:8px}
+.modal-content h3{margin:0 0 8px;color:#e6f1ff;font-size:1.15rem;font-weight:700}
+.modal-content p{margin:0 0 20px;color:#9db4c8;font-size:.85rem;line-height:1.5}
+.modal-buttons{display:flex;gap:8px}
+.modal-buttons .btn{flex:1;padding:12px}
 </style></head><body>
 <div class="card">
   <div class="title"><span>Control</span><a href="/">&times;</a></div>
 
   <div class="tabs">
-    <button class="tab-btn active" data-tab="boost" onclick="switchTab('boost')">Boost</button>
-    <button class="tab-btn" data-tab="tweaks" onclick="switchTab('tweaks')">Tweaks</button>
-    <button class="tab-btn" data-tab="scripts" onclick="switchTab('scripts')">Scripts</button>
-    <button class="tab-btn" data-tab="system" onclick="switchTab('system')">System</button>
+    <button class="tab-btn active" data-tab="boost" onclick="switchTab('boost')">
+      <span class="ico">⚡</span>Boost</button>
+    <button class="tab-btn" data-tab="tweaks" onclick="switchTab('tweaks')">
+      <span class="ico">🔧</span>Tweaks</button>
+    <button class="tab-btn" data-tab="scripts" onclick="switchTab('scripts')">
+      <span class="ico">📜</span>Scripts</button>
+    <button class="tab-btn" data-tab="system" onclick="switchTab('system')">
+      <span class="ico">⚙️</span>System</button>
   </div>
 
   <div class="tab-content active" data-tab="boost">
@@ -128,10 +189,10 @@ input:checked + .slider:before{transform:translateX(22px)}
   <div class="tab-content" data-tab="system">
     <div class="section">Power</div>
     <div class="power-grid">
-      <button class="btn btn-danger" onclick="power('shutdown')">Shutdown</button>
-      <button class="btn btn-warn" onclick="power('restart')">Restart</button>
-      <button class="btn btn-info" onclick="power('sleep')">Sleep</button>
-      <button class="btn" onclick="power('lock')">Lock</button>
+      <button class="btn btn-danger" onclick="power('shutdown')">⏻ Shutdown</button>
+      <button class="btn btn-warn" onclick="power('restart')">↻ Restart</button>
+      <button class="btn btn-info" onclick="power('sleep')">💤 Sleep</button>
+      <button class="btn" onclick="power('lock')">🔒 Lock</button>
     </div>
     <button class="btn btn-danger btn-wide" id="cancelPower" style="display:none" onclick="powerCancel()">CANCEL pending action</button>
 
@@ -153,6 +214,19 @@ input:checked + .slider:before{transform:translateX(22px)}
   </div>
 </div>
 <div class="toast" id="toast"></div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <div class="modal-icon" id="modalIcon">⚠️</div>
+    <h3 id="modalTitle">Confirm</h3>
+    <p id="modalBody"></p>
+    <div class="modal-buttons">
+      <button class="btn" onclick="closeModal(false)">Cancel</button>
+      <button class="btn btn-danger" id="modalConfirm" onclick="closeModal(true)">Confirm</button>
+    </div>
+  </div>
+</div>
+
 <script>
 var $ = function(id){ return document.getElementById(id); };
 var TOKEN = localStorage.getItem('hud_token');
@@ -179,7 +253,27 @@ function switchTab(n){
   for(i = 0; i < tabs.length; i++) tabs[i].classList.toggle('active', tabs[i].dataset.tab === n);
 }
 
-/* ---------- Config (auto restore) ---------- */
+/* ---------- Custom modal ---------- */
+var _modalResolve = null;
+function showModal(title, body, confirmText, danger){
+  if(confirmText === undefined) confirmText = 'Confirm';
+  if(danger === undefined) danger = true;
+  return new Promise(function(resolve){
+    $('modalTitle').textContent = title;
+    $('modalBody').textContent = body;
+    var cbtn = $('modalConfirm');
+    cbtn.textContent = confirmText;
+    cbtn.className = 'btn ' + (danger ? 'btn-danger' : 'btn-boost');
+    $('modal').classList.add('show');
+    _modalResolve = resolve;
+  });
+}
+function closeModal(ok){
+  $('modal').classList.remove('show');
+  if(_modalResolve){ _modalResolve(ok); _modalResolve = null; }
+}
+
+/* ---------- Config ---------- */
 function loadConfig(){
   fetch('/api/config').then(function(r){ return r.json(); }).then(function(d){
     $('autoRestore').checked = !!d.auto_restore;
@@ -204,30 +298,34 @@ function loadBoost(){
   }).catch(function(){});
 }
 function boostOn(btn){
-  if(!confirm('Enable BOOST MODE? Applies tweaks + power plan + pins them across reboots.')) return;
-  btn.disabled = true; var orig = btn.textContent; btn.textContent = '...';
-  fetch('/api/boost/on', {method:'POST',headers:{'X-Token':TOKEN}})
-    .then(function(r){ return r.json(); }).then(function(d){
-      if(d.ok){
-        toast('Boost ON' + (d.restore ? ' - restore pt' : ''), true);
-        loadBoost();
-        setTimeout(function(){ clearTimeout(tweakPoll); loadTweaks(); }, 1500);
-      } else toast('Failed', false);
-    }).catch(function(){ toast('Error', false); })
-    .then(function(){ btn.disabled = false; btn.textContent = orig; });
+  showModal('Enable BOOST MODE?', 'Applies tweaks + power plan + pins them across reboots.', 'Enable', false).then(function(ok){
+    if(!ok) return;
+    btn.disabled = true; var orig = btn.textContent; btn.textContent = '...';
+    fetch('/api/boost/on', {method:'POST',headers:{'X-Token':TOKEN}})
+      .then(function(r){ return r.json(); }).then(function(d){
+        if(d.ok){
+          toast('Boost ON' + (d.restore ? ' - restore pt' : ''), true);
+          loadBoost();
+          setTimeout(function(){ clearTimeout(tweakPoll); loadTweaks(); }, 1500);
+        } else toast('Failed', false);
+      }).catch(function(){ toast('Error', false); })
+      .then(function(){ btn.disabled = false; btn.textContent = orig; });
+  });
 }
 function boostOff(btn){
-  if(!confirm('Disable BOOST MODE? Reverts all boost tweaks.')) return;
-  btn.disabled = true; var orig = btn.textContent; btn.textContent = '...';
-  fetch('/api/boost/off', {method:'POST',headers:{'X-Token':TOKEN}})
-    .then(function(r){ return r.json(); }).then(function(d){
-      toast(d.ok ? 'Boost OFF' : 'Failed', d.ok);
-      if(d.ok){
-        loadBoost();
-        setTimeout(function(){ clearTimeout(tweakPoll); loadTweaks(); }, 1500);
-      }
-    }).catch(function(){ toast('Error', false); })
-    .then(function(){ btn.disabled = false; btn.textContent = orig; });
+  showModal('Disable BOOST MODE?', 'Reverts all boost tweaks.', 'Disable', true).then(function(ok){
+    if(!ok) return;
+    btn.disabled = true; var orig = btn.textContent; btn.textContent = '...';
+    fetch('/api/boost/off', {method:'POST',headers:{'X-Token':TOKEN}})
+      .then(function(r){ return r.json(); }).then(function(d){
+        toast(d.ok ? 'Boost OFF' : 'Failed', d.ok);
+        if(d.ok){
+          loadBoost();
+          setTimeout(function(){ clearTimeout(tweakPoll); loadTweaks(); }, 1500);
+        }
+      }).catch(function(){ toast('Error', false); })
+      .then(function(){ btn.disabled = false; btn.textContent = orig; });
+  });
 }
 
 /* ---------- Tweaks ---------- */
@@ -306,11 +404,13 @@ function manualRefresh(){
     }).catch(function(){ toast('Error', false); });
 }
 function revertAll(){
-  if(!confirm('Revert ALL tweaks?')) return;
-  fetch('/api/tweaks/revert-all', {method:'POST',headers:{'X-Token':TOKEN}})
-    .then(function(){ toast('Reverting...', true);
-      setTimeout(function(){ clearTimeout(tweakPoll); loadTweaks(); }, 2000);
-    }).catch(function(){ toast('Error', false); });
+  showModal('Revert ALL tweaks?', 'Every applied tweak will be reverted back to Windows defaults.', 'Revert All', true).then(function(ok){
+    if(!ok) return;
+    fetch('/api/tweaks/revert-all', {method:'POST',headers:{'X-Token':TOKEN}})
+      .then(function(){ toast('Reverting...', true);
+        setTimeout(function(){ clearTimeout(tweakPoll); loadTweaks(); }, 2000);
+      }).catch(function(){ toast('Error', false); });
+  });
 }
 
 /* ---------- Scripts ---------- */
@@ -335,32 +435,36 @@ function loadScripts(){
   });
 }
 function runScript(name, btn){
-  if(!confirm('Run "' + name + '"?')) return;
-  btn.disabled = true; var orig = btn.textContent; btn.textContent = '...';
-  fetch('/api/script/' + encodeURIComponent(name), {method:'POST',headers:{'X-Token':TOKEN}})
-    .then(function(r){ return r.json(); }).then(function(d){
-      toast(d.ok ? ('Done' + (d.restore ? ' - restore pt' : '')) :
-        ('Error: ' + ((d.output || 'failed').substring(0, 60))), d.ok);
-    }).catch(function(){ toast('Error', false); })
-    .then(function(){ btn.disabled = false; btn.textContent = orig; });
+  showModal('Run "' + name + '"?', 'This executes on your PC.', 'Run', false).then(function(ok){
+    if(!ok) return;
+    btn.disabled = true; var orig = btn.textContent; btn.textContent = '...';
+    fetch('/api/script/' + encodeURIComponent(name), {method:'POST',headers:{'X-Token':TOKEN}})
+      .then(function(r){ return r.json(); }).then(function(d){
+        toast(d.ok ? ('Done' + (d.restore ? ' - restore pt' : '')) :
+          ('Error: ' + ((d.output || 'failed').substring(0, 60))), d.ok);
+      }).catch(function(){ toast('Error', false); })
+      .then(function(){ btn.disabled = false; btn.textContent = orig; });
+  });
 }
 
-/* ---------- System tab ---------- */
+/* ---------- System ---------- */
 function power(action){
-  if(!confirm('Confirm: ' + action.toUpperCase() + '?')) return;
-  fetch('/api/power', {
-    method:'POST',
-    headers:{'Content-Type':'application/json','X-Token':TOKEN},
-    body: JSON.stringify({action: action, delay: 30})
-  }).then(function(r){ return r.json(); }).then(function(d){
-    if(d.ok){
-      toast(action === 'lock' ? 'Locking' : (action + ' in 30s'), true);
-      if(action === 'shutdown' || action === 'restart'){
-        $('cancelPower').style.display = 'block';
-        setTimeout(function(){ $('cancelPower').style.display = 'none'; }, 35000);
-      }
-    } else toast(d.error || 'Failed', false);
-  }).catch(function(){ toast('Error', false); });
+  showModal('Confirm: ' + action.toUpperCase() + '?', 'Your PC will ' + action + '.', 'Confirm', action !== 'lock').then(function(ok){
+    if(!ok) return;
+    fetch('/api/power', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-Token':TOKEN},
+      body: JSON.stringify({action: action, delay: 30})
+    }).then(function(r){ return r.json(); }).then(function(d){
+      if(d.ok){
+        toast(action === 'lock' ? 'Locking' : (action + ' in 30s'), true);
+        if(action === 'shutdown' || action === 'restart'){
+          $('cancelPower').style.display = 'block';
+          setTimeout(function(){ $('cancelPower').style.display = 'none'; }, 35000);
+        }
+      } else toast(d.error || 'Failed', false);
+    }).catch(function(){ toast('Error', false); });
+  });
 }
 function powerCancel(){
   fetch('/api/power/cancel', {method:'POST',headers:{'X-Token':TOKEN}})
@@ -373,26 +477,32 @@ function loadProcesses(btn){
     var box = $('processes'); box.innerHTML = '';
     for(var i = 0; i < d.processes.length; i++){
       var p = d.processes[i];
+      var cpuPct = Math.min(100, p.cpu || 0);
       var row = document.createElement('div');
       row.className = 'proc-row';
       row.innerHTML = '<span class="name">' + esc(p.name) + '</span>' +
-        '<span class="stats">' + p.cpu + '% - ' + p.mem + '%</span>' +
+        '<div class="bar"><div class="bar-fill" style="width:' + cpuPct + '%"></div></div>' +
+        '<span class="stats">' + p.cpu + '% · ' + p.mem + '%</span>' +
         '<button class="btn btn-danger" style="padding:6px 10px;font-size:.75rem">Kill</button>';
       box.appendChild(row);
-      (function(pid, pname){ row.querySelector('button').addEventListener('click', function(){ killProc(pid, pname); }); })(p.pid, p.name);
+      (function(pid, pname, btn2){
+        btn2.addEventListener('click', function(){ killProc(pid, pname); });
+      })(p.pid, p.name, row.querySelector('button'));
     }
   }).catch(function(){ toast('Error', false); })
   .then(function(){ btn.disabled = false; btn.textContent = orig; });
 }
 function killProc(pid, name){
-  if(!confirm('Kill ' + name + ' (pid ' + pid + ')?')) return;
-  fetch('/api/process/kill', {
-    method:'POST',
-    headers:{'Content-Type':'application/json','X-Token':TOKEN},
-    body: JSON.stringify({pid: pid})
-  }).then(function(r){ return r.json(); }).then(function(d){
-    toast(d.ok ? ('Killed ' + d.killed) : (d.error || 'Failed'), d.ok);
-  }).catch(function(){ toast('Error', false); });
+  showModal('Kill ' + name + '?', 'Process ID ' + pid, 'Kill', true).then(function(ok){
+    if(!ok) return;
+    fetch('/api/process/kill', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-Token':TOKEN},
+      body: JSON.stringify({pid: pid})
+    }).then(function(r){ return r.json(); }).then(function(d){
+      toast(d.ok ? ('Killed ' + d.killed) : (d.error || 'Failed'), d.ok);
+    }).catch(function(){ toast('Error', false); });
+  });
 }
 function loadDisks(btn){
   btn.disabled = true; var orig = btn.textContent; btn.textContent = '...';
@@ -449,7 +559,6 @@ function loadStartup(btn){
   .then(function(){ btn.disabled = false; btn.textContent = orig; });
 }
 
-/* ---------- Init ---------- */
 loadConfig();
 loadBoost();
 loadTweaks();
