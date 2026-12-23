@@ -12,6 +12,7 @@ from flask import Flask, jsonify, render_template, request
 from core import config, state, sticky
 from core.log import log
 from core.ps_runner import _run_ps, ensure_restore_point
+from core import features
 from core.tweaks_data import (
     TWEAKS, BOOST_TWEAKS, applicable_tweaks, applicable_boost,
 )
@@ -474,6 +475,70 @@ def api_startup():
         return jsonify({"items": data})
     except Exception:
         return jsonify({"items": [], "error": err or "parse failed"})
+
+
+# ------------------------------------------------------------------
+#  Feature routes (sysinfo, benchmark, suspend, log, settings)
+# ------------------------------------------------------------------
+@app.route("/api/sysinfo")
+def api_sysinfo():
+    return jsonify(features.get_sysinfo())
+
+
+@app.route("/api/benchmark", methods=["POST"])
+def api_benchmark():
+    if not _tok_ok():
+        return jsonify({"ok": False, "error": "bad token"}), 403
+    result = features.run_benchmark(duration=5)
+    return jsonify({"ok": True, **result})
+
+
+@app.route("/api/process/suspend", methods=["POST"])
+def api_suspend():
+    if not _tok_ok():
+        return jsonify({"ok": False, "error": "bad token"}), 403
+    body = request.get_json(silent=True) or {}
+    pid = body.get("pid")
+    if not pid:
+        return jsonify({"ok": False, "error": "no pid"}), 400
+    ok, info = features.suspend_process(pid)
+    return jsonify({"ok": ok, "info": info})
+
+
+@app.route("/api/process/resume", methods=["POST"])
+def api_resume():
+    if not _tok_ok():
+        return jsonify({"ok": False, "error": "bad token"}), 403
+    body = request.get_json(silent=True) or {}
+    pid = body.get("pid")
+    if not pid:
+        return jsonify({"ok": False, "error": "no pid"}), 400
+    ok, info = features.resume_process(pid)
+    return jsonify({"ok": ok, "info": info})
+
+
+@app.route("/api/log")
+def api_log():
+    return jsonify({"lines": features.get_log(150)})
+
+
+@app.route("/api/game_detected")
+def api_game_detected():
+    return jsonify({"game": features.detect_game()})
+
+
+@app.route("/api/settings")
+def api_settings_get():
+    return jsonify(features.load_settings())
+
+
+@app.route("/api/settings", methods=["POST"])
+def api_settings_set():
+    if not _tok_ok():
+        return jsonify({"ok": False, "error": "bad token"}), 403
+    body = request.get_json(silent=True) or {}
+    features.save_settings(body)
+    return jsonify({"ok": True})
 
 
 # ------------------------------------------------------------------
