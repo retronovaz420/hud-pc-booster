@@ -1,4 +1,4 @@
-﻿"""System tray icon — Show/Hide Overlay + Quit."""
+﻿"""System tray icon with Show/Hide/Unlock/Lock/Quit."""
 
 import os
 import threading
@@ -8,6 +8,7 @@ from core.log import log
 _icon = None
 _started = False
 _start_lock = threading.Lock()
+_is_unlocked = False
 
 
 def _img():
@@ -37,6 +38,20 @@ def start(on_quit=None):
             state.set_overlay_visible(False)
             overlay.set_visible(False)
 
+        def unlock(icon, item):
+            global _is_unlocked
+            overlay.set_visible(True)
+            state.set_overlay_visible(True)
+            overlay.set_interactive(True)
+            _is_unlocked = True
+            log("[tray] overlay unlocked - drag to reposition")
+
+        def lock(icon, item):
+            global _is_unlocked
+            overlay.set_interactive(False)
+            _is_unlocked = False
+            log("[tray] overlay locked - click-through restored")
+
         def quit_app(icon, item):
             try:
                 icon.stop()
@@ -52,10 +67,14 @@ def start(on_quit=None):
         _icon = pystray.Icon(
             "HUD",
             _img(),
-            "HUD",
+            "HUD - right-click for menu",
             menu=pystray.Menu(
                 pystray.MenuItem("Show Overlay", show),
                 pystray.MenuItem("Hide Overlay", hide),
+                pystray.Menu.SEPARATOR,
+                pystray.MenuItem("Unlock Overlay (drag)", unlock),
+                pystray.MenuItem("Lock Overlay (click-through)", lock),
+                pystray.Menu.SEPARATOR,
                 pystray.MenuItem("Quit", quit_app),
             )
         )

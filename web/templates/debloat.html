@@ -13,16 +13,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-seri
 .title{display:flex;align-items:center;gap:10px;font-size:1rem;letter-spacing:.2em;
   text-transform:uppercase;color:#8fd0ff;margin:0 0 16px 2px;font-weight:700}
 .title a{color:#7b8ea3;text-decoration:none;margin-left:auto;font-size:1.3rem;line-height:1}
-.tabs{display:flex;gap:6px;margin:0 0 16px}
-.tab-btn{flex:1;padding:10px 4px;background:#0f161e;border:1px solid #1e2a38;
-  color:#9db4c8;border-radius:10px;font-weight:700;font-size:.75rem;cursor:pointer;
-  letter-spacing:.04em}
+.tabs{display:flex;gap:5px;margin:0 0 16px;flex-wrap:wrap}
+.tab-btn{flex:1;min-width:60px;padding:9px 4px;background:#0f161e;
+  border:1px solid #1e2a38;color:#9db4c8;border-radius:10px;
+  font-weight:700;font-size:.7rem;cursor:pointer;letter-spacing:.03em}
 .tab-btn.active{background:rgba(57,217,138,.15);color:#39d98a;border-color:#39d98a}
-.tab-btn .ico{font-size:1rem;display:block;margin-bottom:2px}
+.tab-btn .ico{font-size:.95rem;display:block;margin-bottom:2px}
 .tab-content{display:none}
 .tab-content.active{display:block}
-.section{font-size:.72rem;color:#7b8ea3;letter-spacing:.16em;text-transform:uppercase;
-  font-weight:700;margin:18px 4px 8px}
+.section{font-size:.72rem;color:#7b8ea3;letter-spacing:.16em;
+  text-transform:uppercase;font-weight:700;margin:18px 4px 8px}
 .tweak{display:flex;align-items:center;gap:10px;padding:12px 14px;margin:7px 0;
   background:#0f161e;border:1px solid #1e2a38;border-radius:12px}
 .tweak .info{flex:1;min-width:0}
@@ -78,14 +78,14 @@ input:checked + .slider:before{transform:translateX(21px)}
 .auto-row .d{font-size:.72rem;color:#7b8ea3;margin-top:3px}
 .unknown-dot{width:7px;height:7px;border-radius:50%;background:#555;
   display:inline-block;margin-left:6px;vertical-align:middle}
-.proc-row{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:6px 0;
-  background:#0f161e;border:1px solid #1e2a38;border-radius:10px;font-size:.85rem}
+.proc-row{display:flex;align-items:center;gap:6px;padding:10px 12px;margin:6px 0;
+  background:#0f161e;border:1px solid #1e2a38;border-radius:10px;font-size:.82rem}
 .proc-row .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;
   white-space:nowrap;font-weight:600}
-.proc-row .bar{width:55px;height:6px;background:#1e2a38;border-radius:3px;
+.proc-row .bar{width:50px;height:6px;background:#1e2a38;border-radius:3px;
   overflow:hidden;flex-shrink:0}
 .proc-row .bar-fill{height:100%;border-radius:3px;transition:width .3s}
-.proc-row .stats{color:#7b8ea3;font-size:.72rem;min-width:64px;text-align:right}
+.proc-row .stats{color:#7b8ea3;font-size:.68rem;min-width:52px;text-align:right}
 .info-row{padding:10px 14px;margin:6px 0;background:#0f161e;
   border:1px solid #1e2a38;border-radius:10px;font-size:.85rem;
   display:flex;justify-content:space-between;gap:10px}
@@ -104,6 +104,30 @@ input:checked + .slider:before{transform:translateX(21px)}
 .modal-content p{margin:0 0 18px;color:#9db4c8;font-size:.82rem;line-height:1.5}
 .modal-buttons{display:flex;gap:8px}
 .modal-buttons .btn{flex:1;padding:11px}
+.setting-row{display:flex;align-items:center;gap:10px;padding:10px 14px;
+  margin:6px 0;background:#0f161e;border:1px solid #1e2a38;border-radius:10px}
+.setting-row .info{flex:1;min-width:0}
+.setting-row .t{font-size:.82rem;font-weight:600}
+.setting-row .d{font-size:.66rem;color:#7b8ea3;margin-top:2px}
+.setting-input{width:64px;background:#0a0e14;border:1px solid #2a3644;
+  color:#e6f1ff;padding:6px 8px;border-radius:8px;text-align:center;
+  font-size:.82rem;flex-shrink:0}
+.bench-btn{background:rgba(57,217,138,.15);border:2px solid #39d98a;
+  color:#39d98a;padding:14px;border-radius:12px;font-weight:800;
+  cursor:pointer;font-size:.95rem;width:100%;text-transform:uppercase;
+  letter-spacing:.05em}
+.bench-btn:disabled{opacity:.5;cursor:wait}
+.bench-result{margin-top:10px;padding:14px;background:#0f161e;
+  border:1px solid #1e2a38;border-radius:12px;text-align:center}
+.bench-score{font-size:2rem;font-weight:800;color:#39d98a;
+  font-variant-numeric:tabular-nums}
+.bench-label{font-size:.62rem;color:#7b8ea3;letter-spacing:.15em;
+  text-transform:uppercase;font-weight:700;margin-bottom:4px}
+.bench-details{font-size:.7rem;color:#7b8ea3;margin-top:4px}
+.log-view{background:#0f161e;border:1px solid #1e2a38;border-radius:10px;
+  padding:10px;font-size:.66rem;color:#9db4c8;max-height:240px;
+  overflow-y:auto;margin-top:8px;white-space:pre-wrap;
+  word-break:break-all;font-family:Consolas,monospace}
 </style></head><body>
 <div class="card">
   <div class="title"><span>Control</span><a href="/">&times;</a></div>
@@ -117,6 +141,8 @@ input:checked + .slider:before{transform:translateX(21px)}
       <span class="ico">📜</span>Scripts</button>
     <button class="tab-btn" data-tab="system" onclick="switchTab('system')">
       <span class="ico">⚙️</span>System</button>
+    <button class="tab-btn" data-tab="more" onclick="switchTab('more')">
+      <span class="ico">⭐</span>More</button>
   </div>
 
   <div class="tab-content active" data-tab="boost">
@@ -177,6 +203,64 @@ input:checked + .slider:before{transform:translateX(21px)}
     <button class="btn btn-info btn-wide" onclick="loadStartup(this)">Load Startup Items</button>
     <div id="startup"></div>
   </div>
+
+  <div class="tab-content" data-tab="more">
+    <div class="section">CPU Benchmark</div>
+    <p style="font-size:.72rem;color:#7b8ea3;margin:0 4px 8px;line-height:1.4">
+      5-second CPU stress test. Close heavy apps for best results.
+    </p>
+    <button class="bench-btn" id="benchBtn" onclick="runBenchmark()">Run 5s Benchmark</button>
+    <div class="bench-result" id="benchResult" style="display:none">
+      <div class="bench-label">SCORE</div>
+      <div class="bench-score" id="benchScore">0</div>
+      <div class="bench-details" id="benchDetails"></div>
+    </div>
+
+    <div class="section">Settings</div>
+
+    <div class="setting-row">
+      <div class="info"><div class="t">CPU Temp Alert</div>
+        <div class="d">Beep when CPU exceeds (°C)</div></div>
+      <input class="setting-input" type="number" id="set_cpu_temp" min="40" max="100" value="85">
+    </div>
+
+    <div class="setting-row">
+      <div class="info"><div class="t">GPU Temp Alert</div>
+        <div class="d">Beep when GPU exceeds (°C)</div></div>
+      <input class="setting-input" type="number" id="set_gpu_temp" min="40" max="100" value="85">
+    </div>
+
+    <div class="setting-row">
+      <div class="info"><div class="t">Overlay X Position</div>
+        <div class="d">Pixels from left edge</div></div>
+      <input class="setting-input" type="number" id="set_ov_x" min="0" max="4000" value="20">
+    </div>
+
+    <div class="setting-row">
+      <div class="info"><div class="t">Overlay Y Position</div>
+        <div class="d">Pixels from top edge</div></div>
+      <input class="setting-input" type="number" id="set_ov_y" min="0" max="3000" value="20">
+    </div>
+
+    <div class="setting-row">
+      <div class="info"><div class="t">Overlay Opacity</div>
+        <div class="d">Percent (20-100)</div></div>
+      <input class="setting-input" type="number" id="set_ov_op" min="20" max="100" value="88">
+    </div>
+
+    <button class="btn btn-primary btn-wide" onclick="saveSettings()">Save Settings</button>
+
+    <div class="section">Log</div>
+    <button class="btn btn-info btn-wide" onclick="loadLog()">Refresh Log</button>
+    <pre class="log-view" id="logView">Click Refresh to load</pre>
+
+    <div class="section">Game Detection</div>
+    <div class="info-row">
+      <span class="k">Currently running</span>
+      <span class="v" id="gameNow">checking...</span>
+    </div>
+    <button class="btn btn-info btn-wide" onclick="refreshGame()">Refresh</button>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -188,8 +272,7 @@ input:checked + .slider:before{transform:translateX(21px)}
     <p id="modalBody"></p>
     <div class="modal-buttons">
       <button class="btn" onclick="closeModal(false)">Cancel</button>
-      <button class="btn btn-danger" id="modalConfirm"
-        onclick="closeModal(true)">Confirm</button>
+      <button class="btn btn-danger" id="modalConfirm" onclick="closeModal(true)">Confirm</button>
     </div>
   </div>
 </div>
@@ -264,9 +347,8 @@ function loadBoost(){
   }).catch(function(){});
 }
 function boostOn(btn){
-  showModal('Enable BOOST MODE?',
-    'Applies tweaks + power plan + pins them across reboots.',
-    'Enable', false, '⚡').then(function(ok){
+  showModal('Enable BOOST MODE?', 'Applies tweaks + power plan + pins them.', 'Enable', false, '⚡')
+    .then(function(ok){
     if(!ok) return;
     btn.disabled = true; var orig = btn.textContent; btn.textContent = '...';
     fetch('/api/boost/on', {method:'POST',headers:{'X-Token':TOKEN}})
@@ -373,9 +455,8 @@ function manualRefresh(){
     }).catch(function(){ toast('Error', false); });
 }
 function revertAll(){
-  showModal('Revert ALL tweaks?',
-    'Every applied tweak will be reverted back to Windows defaults.',
-    'Revert All', true, '⚠️').then(function(ok){
+  showModal('Revert ALL tweaks?', 'Every applied tweak will be reverted.', 'Revert All', true, '⚠️')
+    .then(function(ok){
     if(!ok) return;
     fetch('/api/tweaks/revert-all', {method:'POST',headers:{'X-Token':TOKEN}})
       .then(function(){ toast('Reverting...', true);
@@ -420,9 +501,8 @@ function runScript(name, btn){
 
 function power(action){
   var icons = {shutdown:'⏻', restart:'↻', sleep:'💤', lock:'🔒'};
-  showModal('Confirm: ' + action.toUpperCase() + '?',
-    'Your PC will ' + action + '.', 'Confirm',
-    action !== 'lock', icons[action] || '⚠️').then(function(ok){
+  showModal('Confirm: ' + action.toUpperCase() + '?', 'Your PC will ' + action + '.',
+    'Confirm', action !== 'lock', icons[action] || '⚠️').then(function(ok){
     if(!ok) return;
     fetch('/api/power', {
       method:'POST',
@@ -445,6 +525,7 @@ function powerCancel(){
       $('cancelPower').style.display = 'none'; })
     .catch(function(){ toast('Error', false); });
 }
+
 function loadProcesses(btn){
   btn.disabled = true; var orig = btn.textContent; btn.textContent = '...';
   fetch('/api/processes').then(function(r){ return r.json(); }).then(function(d){
@@ -459,14 +540,26 @@ function loadProcesses(btn){
         '<div class="bar"><div class="bar-fill" style="width:' + cpuPct +
         '%;background:' + barColor + '"></div></div>' +
         '<span class="stats">' + p.cpu + '% · ' + p.mem + '%</span>' +
-        '<button class="btn btn-danger" style="padding:6px 10px;font-size:.72rem">Kill</button>';
+        '<button class="btn" style="padding:5px 8px;font-size:.68rem;' +
+        'background:rgba(240,194,59,.12);border-color:rgba(240,194,59,.4);color:#f0c23b">⏸</button>' +
+        '<button class="btn btn-danger" style="padding:5px 8px;font-size:.68rem">✕</button>';
       box.appendChild(row);
-      (function(pid, pname, btn2){
-        btn2.addEventListener('click', function(){ killProc(pid, pname); });
-      })(p.pid, p.name, row.querySelector('button'));
+      (function(pid, pname, sbtn, kbtn){
+        sbtn.addEventListener('click', function(){ suspendProc(pid, pname); });
+        kbtn.addEventListener('click', function(){ killProc(pid, pname); });
+      })(p.pid, p.name, row.querySelectorAll('button')[0], row.querySelectorAll('button')[1]);
     }
   }).catch(function(){ toast('Error', false); })
   .then(function(){ btn.disabled = false; btn.textContent = orig; });
+}
+function suspendProc(pid, name){
+  fetch('/api/process/suspend', {
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-Token':TOKEN},
+    body: JSON.stringify({pid: pid})
+  }).then(function(r){ return r.json(); }).then(function(d){
+    toast(d.ok ? ('Suspended ' + d.info) : (d.info || 'Failed'), d.ok);
+  }).catch(function(){ toast('Error', false); });
 }
 function killProc(pid, name){
   showModal('Kill ' + name + '?', 'Process ID ' + pid, 'Kill', true, '☠️')
@@ -490,8 +583,7 @@ function loadDisks(btn){
       var row = document.createElement('div');
       row.className = 'info-row';
       row.innerHTML = '<span class="k">' + esc(dk.mount) + '</span>' +
-        '<span class="v">' + dk.used + '/' + dk.total + ' GB (' +
-        dk.percent + '%)</span>';
+        '<span class="v">' + dk.used + '/' + dk.total + ' GB (' + dk.percent + '%)</span>';
       box.appendChild(row);
     }
   }).catch(function(){ toast('Error', false); })
@@ -503,15 +595,14 @@ function loadNetwork(btn){
     var box = $('network'); box.innerHTML = '';
     var h = document.createElement('div');
     h.className = 'info-row';
-    h.innerHTML = '<span class="k">Hostname</span><span class="v">' +
-      esc(d.hostname) + '</span>';
+    h.innerHTML = '<span class="k">Hostname</span><span class="v">' + esc(d.hostname) + '</span>';
     box.appendChild(h);
     for(var i = 0; i < d.ips.length; i++){
       var ip = d.ips[i];
       var row = document.createElement('div');
       row.className = 'info-row';
-      row.innerHTML = '<span class="k">' + esc(ip.iface) +
-        '</span><span class="v">' + esc(ip.ip) + '</span>';
+      row.innerHTML = '<span class="k">' + esc(ip.iface) + '</span>' +
+        '<span class="v">' + esc(ip.ip) + '</span>';
       box.appendChild(row);
     }
   }).catch(function(){ toast('Error', false); })
@@ -522,8 +613,7 @@ function loadStartup(btn){
   fetch('/api/startup').then(function(r){ return r.json(); }).then(function(d){
     var box = $('startup'); box.innerHTML = '';
     if(d.error){
-      box.innerHTML = '<div class="loading" style="color:#ff5b5b">' +
-        esc(d.error) + '</div>';
+      box.innerHTML = '<div class="loading" style="color:#ff5b5b">' + esc(d.error) + '</div>';
     } else if(!d.items || d.items.length === 0){
       box.innerHTML = '<div class="loading">No startup items</div>';
     } else {
@@ -531,8 +621,8 @@ function loadStartup(btn){
         var it = d.items[i];
         var row = document.createElement('div');
         row.className = 'info-row';
-        row.innerHTML = '<span class="k">' + esc(it.Name) +
-          '</span><span class="v">' + esc(it.Location) + '</span>';
+        row.innerHTML = '<span class="k">' + esc(it.Name) + '</span>' +
+          '<span class="v">' + esc(it.Location) + '</span>';
         box.appendChild(row);
       }
     }
@@ -540,8 +630,85 @@ function loadStartup(btn){
   .then(function(){ btn.disabled = false; btn.textContent = orig; });
 }
 
+function runBenchmark(){
+  if(!confirm('Run 5s CPU stress test?\n\nClose heavy apps first for best results.')) return;
+  var btn = $('benchBtn');
+  btn.disabled = true;
+  var orig = btn.textContent;
+  btn.textContent = 'Running 5s stress test...';
+  $('benchResult').style.display = 'none';
+  fetch('/api/benchmark', {
+    method:'POST',
+    headers:{'X-Token':TOKEN}
+  }).then(function(r){ return r.json(); }).then(function(d){
+    if(d.ok){
+      $('benchResult').style.display = '';
+      $('benchScore').textContent = d.score.toLocaleString();
+      var details = Math.round(d.ops_per_sec).toLocaleString() + ' ops/sec · ' + d.duration + 's';
+      try{
+        var best = parseInt(localStorage.getItem('hud_bench_best') || '0');
+        if(d.score > best){
+          localStorage.setItem('hud_bench_best', d.score);
+          details += ' · NEW BEST!';
+        } else if(best > 0){
+          details += ' · best: ' + best.toLocaleString();
+        }
+      }catch(e){}
+      $('benchDetails').textContent = details;
+    } else {
+      toast('Benchmark failed: ' + (d.error || 'unknown'), false);
+    }
+  }).catch(function(){ toast('Error', false); })
+  .then(function(){ btn.disabled = false; btn.textContent = orig; });
+}
+
+function loadSettingsForm(){
+  fetch('/api/settings').then(function(r){ return r.json(); }).then(function(s){
+    $('set_cpu_temp').value = s.temp_alert_cpu || 85;
+    $('set_gpu_temp').value = s.temp_alert_gpu || 85;
+    $('set_ov_x').value = s.overlay_x !== undefined ? s.overlay_x : 20;
+    $('set_ov_y').value = s.overlay_y !== undefined ? s.overlay_y : 20;
+    $('set_ov_op').value = Math.round((s.overlay_opacity || 0.88) * 100);
+  }).catch(function(){});
+}
+function saveSettings(){
+  var s = {
+    temp_alert_cpu: parseInt($('set_cpu_temp').value) || 85,
+    temp_alert_gpu: parseInt($('set_gpu_temp').value) || 85,
+    overlay_x: parseInt($('set_ov_x').value) || 20,
+    overlay_y: parseInt($('set_ov_y').value) || 20,
+    overlay_opacity: (parseInt($('set_ov_op').value) || 88) / 100
+  };
+  s.temp_alert_cpu = Math.max(40, Math.min(100, s.temp_alert_cpu));
+  s.temp_alert_gpu = Math.max(40, Math.min(100, s.temp_alert_gpu));
+  s.overlay_opacity = Math.max(0.2, Math.min(1.0, s.overlay_opacity));
+  fetch('/api/settings', {
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-Token':TOKEN},
+    body: JSON.stringify(s)
+  }).then(function(r){ return r.json(); }).then(function(d){
+    toast(d.ok ? 'Settings saved' : 'Save failed', d.ok);
+  }).catch(function(){ toast('Error', false); });
+}
+
+function loadLog(){
+  fetch('/api/log').then(function(r){ return r.json(); }).then(function(d){
+    var lines = d.lines || [];
+    $('logView').textContent = lines.length > 0 ? lines.join('\n') : 'No log entries';
+    $('logView').scrollTop = $('logView').scrollHeight;
+  }).catch(function(){ $('logView').textContent = 'Failed to load log'; });
+}
+
+function refreshGame(){
+  fetch('/api/game_detected').then(function(r){ return r.json(); }).then(function(d){
+    $('gameNow').textContent = d.game || 'No game running';
+  }).catch(function(){ $('gameNow').textContent = '?'; });
+}
+
 loadConfig();
 loadBoost();
 loadTweaks();
 loadScripts();
+loadSettingsForm();
+refreshGame();
 </script></body></html>

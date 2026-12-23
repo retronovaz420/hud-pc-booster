@@ -161,16 +161,22 @@ SETTINGS_FILE = os.path.join(config.APP_DIR, "settings.json")
 
 
 def load_settings() -> dict:
+    defaults = {
+        "temp_alert_cpu": 85,
+        "temp_alert_gpu": 85,
+        "auto_boost": False,
+        "theme": "cyber",
+        "overlay_x": 20,
+        "overlay_y": 20,
+        "overlay_opacity": 0.88,
+    }
     try:
         with open(SETTINGS_FILE, encoding='utf-8') as f:
-            return json.load(f)
+            loaded = json.load(f)
+        defaults.update(loaded)
+        return defaults
     except Exception:
-        return {
-            "temp_alert_cpu": 85,
-            "temp_alert_gpu": 85,
-            "auto_boost": False,
-            "theme": "cyber",
-        }
+        return defaults
 
 
 def save_settings(s: dict) -> None:
