@@ -138,6 +138,41 @@ Download the latest `HUD.exe` from [Releases](../../releases).
 
 ### From source
 
+---
+
+## 📱 How to open it on your phone — step by step
+
+This is the part everyone asks about. Follow it exactly.
+
+### Step 1 — Start HUD on your PC
+
+- **From release:** double-click `HUD.exe` → click **Yes** on the UAC prompt
+- **From source:** run `python main.py` in PowerShell (with venv active)
+
+The overlay appears top-left. A **green dot appears in your system tray** (bottom-right near the clock).
+
+**Do not close this** — it must stay running while you use the phone.
+
+### Step 2 — Make sure phone and PC are on the same network
+
+Pick **one** of these — all work:
+
+| Method | What you do |
+| :--- | :--- |
+| **Wi-Fi** (simplest) | PC and phone connect to the same Wi-Fi router |
+| **Ethernet + Wi-Fi** | PC on Ethernet, phone on the same router's Wi-Fi — they can still reach each other |
+| **USB tethering (Android)** | Plug phone into PC via USB → **Settings → Network → Hotspot & Tethering → USB tethering** ON |
+| **USB tethering (iPhone)** | Plug phone into PC via USB → **Settings → Personal Hotspot → ON → USB Only** |
+
+**Wi-Fi/Ethernet is simplest** — if the PC and phone are on the same router, they can talk. USB tethering is the fallback for when you don't have Wi-Fi or want a direct connection.
+
+### Step 3 — Find your PC's IP address
+
+On your **PC**, open PowerShell and run:
+
+```powershell
+ipconfig | findstr /C:"IPv4"    
+
 ```bash
 git clone https://github.com/retronovaz420/hud-pc-booster.git
 cd hud-pc-booster
