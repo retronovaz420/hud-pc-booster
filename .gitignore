@@ -1,0 +1,16 @@
+﻿__pycache__/
+*.py[cod]
+venv/
+.venv/
+build/
+dist/
+*.spec
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+hud.log
+sticky_tweaks.json
+boost_mode.json
+.env
